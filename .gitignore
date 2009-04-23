@@ -9,6 +9,7 @@
 *.tar.*
 .deps
 .libs
+ChangeLog
 Makefile
 Makefile.in
 aclocal.m4
@@ -21,6 +22,7 @@ config.log
 config.status
 config.sub
 configure
+libgnu
 libtool
 m4
 stamp-h1

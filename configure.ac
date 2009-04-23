@@ -9,6 +9,7 @@ LT_INIT
 
 # Checks for programs.
 AC_PROG_CC
+GNULIB_EARLY
 
 # Checks for libraries.
 #AX_CHECK_GL
@@ -24,9 +25,10 @@ AC_C_INLINE
 
 # Checks for library functions.
 
-
+GNULIB_INIT
 AC_CONFIG_FILES([
     Makefile
+    libgnu/Makefile
     opengl/Makefile
 ])
 AC_OUTPUT
