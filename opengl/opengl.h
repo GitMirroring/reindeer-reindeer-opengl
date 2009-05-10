@@ -29,7 +29,7 @@
 
 extern RenBackend *_ren__opengl__backend;
 
-struct _RenBackendDataImplOpengl
+struct _RenBackendData
 {
     RenCoordArray* bound_coord;
     RenColorArray* bound_color;
@@ -39,9 +39,6 @@ struct _RenBackendDataImplOpengl
     GLenum ixarray_type;
 };
 
-#define GET_BACKEND_DATA\
-    struct _RenBackendDataImplOpengl *backend_data =\
-        (struct _RenBackendDataImplOpengl *)\
-            _ren_get_backend_data (r/*, _ren__opengl__backend*/);
+#define GET_BACKEND_DATA _RenBackendData *backend_data = _ren_backend_data (r);
 
 #endif /* REN__OPENGL__OPENGL_H_ */

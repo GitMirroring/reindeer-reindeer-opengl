@@ -34,18 +34,17 @@ _REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenCoordArray *vxarray)
     }
 
     RenType type;
-    ren_uint num;
+    ren_uint08 num;
     _ren_coord_array_type (vxarray, &type, &num);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
-        return REN_FALSE;
+        return FALSE;
 
     RenDataBlock *datablock;
-    ren_offset start;
+    ren_size start;
     ren_size count;
     ren_size stride;
-    _ren_vertex_array_data ((RenVertexArray *)vxarray,
-        &datablock, &start, &count, &stride);
+    _ren_coord_array_data (vxarray, &datablock, &start, &count, &stride);
 
     const void *data;
     ren_size size;
@@ -54,8 +53,8 @@ _REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenCoordArray *vxarray)
 
     if (num > 4)
         num = 4;
-    if (type == REN_TYPE_SBYTE)
-        return REN_FALSE;
+    if (type == REN_TYPE_SINT08)
+        return FALSE;
     /* FIXME: The signed byte type is not actually valid for
     VertexPointer, in that case we might need to convert. That could
     however be done by the main library since it's common enough that
@@ -63,7 +62,7 @@ _REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenCoordArray *vxarray)
     are not either supported, but I think that will apply for Reindeer
     as well. */
     glVertexPointer (num, gl_type, stride, data + start);
-    return REN_TRUE;
+    return TRUE;
 }
 
 void

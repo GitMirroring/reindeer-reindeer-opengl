@@ -79,7 +79,7 @@ apply_attenuation (GLenum light_id, const _RenValue *attenuation)
 }
 
 void
-_REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint index)
+_REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
 {
     GLenum light_id = GL_LIGHT0 + index;
     GLfloat gl_vector[4];
@@ -114,13 +114,13 @@ _REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint index)
 }
 
 void
-_REN_IMPL_MANGLE(light_enable) (RenReindeer *r, ren_uint index)
+_REN_IMPL_MANGLE(light_enable) (RenReindeer *r, ren_uint32 index)
 {
     glEnable (GL_LIGHT0 + index);
 }
 
 void
-_REN_IMPL_MANGLE(light_disable) (RenReindeer *r, ren_uint index)
+_REN_IMPL_MANGLE(light_disable) (RenReindeer *r, ren_uint32 index)
 {
     glDisable (GL_LIGHT0 + index);
 }

@@ -12,20 +12,20 @@ AC_PROG_CC
 GNULIB_EARLY
 
 # Checks for libraries.
-#AX_CHECK_GL
-AM_PATH_REINDEER
+PKG_CHECK_MODULES(REN, reindeer)
+AC_SUBST(REN_CFLAGS)
+AC_SUBST(REN_LIBS)
 
 # Checks for header files.
-AC_HEADER_STDC
-AC_CHECK_HEADERS([stdlib.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_C_INLINE
 
 # Checks for library functions.
-
 GNULIB_INIT
+
+# Output
 AC_CONFIG_FILES([
     Makefile
     libgnu/Makefile

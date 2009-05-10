@@ -19,48 +19,37 @@
 
 #include "opengl.h"
 
-#include <stdlib.h>
-
 RenBackend *_ren__opengl__backend = NULL;
 
 ren_bool
 _REN_IMPL_MANGLE(backend_init) (RenBackend *backend)
 {
     _ren__opengl__backend = backend;
-    return REN_TRUE;
+    return TRUE;
 }
 
 ren_bool
 _REN_IMPL_MANGLE(backend_fini) (void)
 {
-    return REN_TRUE;
+    return TRUE;
+}
+
+ren_size _REN_IMPL_MANGLE(backend_data_size) = sizeof (_RenBackendData);
+
+void
+_REN_IMPL_MANGLE(backend_data_destroy) (_RenBackendData *backend_data)
+{
+
 }
 
 ren_bool
 _REN_IMPL_MANGLE(init) (RenReindeer *r)
 {
-    struct _RenBackendDataImplOpengl *backend_data =
-        (struct _RenBackendDataImplOpengl *)
-            calloc (1, sizeof (struct _RenBackendDataImplOpengl));
-    if (!backend_data)
-        return REN_FALSE;
-
-    _ren_set_backend_data (r/*, _ren__opengl__backend*/, backend_data);
-
     glFrontFace (GL_CW);
     glEnable (GL_CULL_FACE);
     glLightModeli (GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
 
-    return REN_TRUE;
-}
-
-ren_bool
-_REN_IMPL_MANGLE(fini) (RenReindeer *r)
-{
-    GET_BACKEND_DATA
-    free (backend_data);
-
-    return REN_TRUE;
+    return TRUE;
 }
 
 void

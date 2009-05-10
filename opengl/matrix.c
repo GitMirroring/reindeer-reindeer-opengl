@@ -38,45 +38,53 @@ _REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
 }
 
 void
-_REN_IMPL_MANGLE(matrix_set_sf) (RenReindeer *r, const ren_sfloat m[16])
+_REN_IMPL_MANGLE(matrix_set_sf) (RenReindeer *r,
+    const ren_sfloat m[16])
 {
     glLoadMatrixf (m);
 }
 void
-_REN_IMPL_MANGLE(matrix_set_df) (RenReindeer *r, const ren_dfloat m[16])
+_REN_IMPL_MANGLE(matrix_set_df) (RenReindeer *r,
+    const ren_dfloat m[16])
 {
     glLoadMatrixd (m);
 }
 
 void
-_REN_IMPL_MANGLE(matrix_setT_sf) (RenReindeer *r, const ren_sfloat m[16])
+_REN_IMPL_MANGLE(matrix_set_transpose_sf) (RenReindeer *r,
+    const ren_sfloat m[16])
 {
     glLoadTransposeMatrixf (m);
 }
 void
-_REN_IMPL_MANGLE(matrix_setT_df) (RenReindeer *r, const ren_dfloat m[16])
+_REN_IMPL_MANGLE(matrix_set_transpose_df) (RenReindeer *r,
+    const ren_dfloat m[16])
 {
     glLoadTransposeMatrixd (m);
 }
 
 void
-_REN_IMPL_MANGLE(matrix_mul_sf) (RenReindeer *r, const ren_sfloat m[16])
+_REN_IMPL_MANGLE(matrix_mul_sf) (RenReindeer *r,
+    const ren_sfloat m[16])
 {
     glMultMatrixf (m);
 }
 void
-_REN_IMPL_MANGLE(matrix_mul_df) (RenReindeer *r, const ren_dfloat m[16])
+_REN_IMPL_MANGLE(matrix_mul_df) (RenReindeer *r,
+    const ren_dfloat m[16])
 {
     glMultMatrixd (m);
 }
 
 void
-_REN_IMPL_MANGLE(matrix_mulT_sf) (RenReindeer *r, const ren_sfloat m[16])
+_REN_IMPL_MANGLE(matrix_mul_transpose_sf) (RenReindeer *r,
+    const ren_sfloat m[16])
 {
     glMultTransposeMatrixf (m);
 }
 void
-_REN_IMPL_MANGLE(matrix_mulT_df) (RenReindeer *r, const ren_dfloat m[16])
+_REN_IMPL_MANGLE(matrix_mul_transpose_df) (RenReindeer *r,
+    const ren_dfloat m[16])
 {
     glMultTransposeMatrixd (m);
 }
@@ -101,8 +109,8 @@ _REN_IMPL_MANGLE(matrix_pop) (RenReindeer *r)
 
 void
 _REN_IMPL_MANGLE(viewport) (RenReindeer *r,
-    ren_uint x,     ren_uint y,
-    ren_uint width, ren_uint height)
+    ren_uint32 x,     ren_uint32 y,
+    ren_uint32 width, ren_uint32 height)
 {
     glViewport (x, y, width, height);
 }

@@ -34,18 +34,17 @@ _REN_IMPL_MANGLE(normal_array_bind) (RenReindeer *r, RenNormalArray *vxarray)
     }
 
     RenType type;
-    ren_uint num;
+    ren_uint08 num;
     _ren_normal_array_type (vxarray, &type, &num);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
-        return REN_FALSE;
+        return FALSE;
 
     RenDataBlock *datablock;
-    ren_offset start;
+    ren_size start;
     ren_size count;
     ren_size stride;
-    _ren_vertex_array_data ((RenVertexArray *)vxarray,
-        &datablock, &start, &count, &stride);
+    _ren_normal_array_data (vxarray, &datablock, &start, &count, &stride);
 
     const void *data;
     ren_size size;
@@ -55,7 +54,7 @@ _REN_IMPL_MANGLE(normal_array_bind) (RenReindeer *r, RenNormalArray *vxarray)
     if (num > 4)
         num = 4;
     glNormalPointer (gl_type, stride, data + start);
-    return REN_TRUE;
+    return TRUE;
 }
 
 void

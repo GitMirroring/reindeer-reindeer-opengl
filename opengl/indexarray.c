@@ -26,7 +26,7 @@ _REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
     GET_BACKEND_DATA
     RenType type;
     RenDataBlock *datablock;
-    ren_offset start;
+    ren_size start;
     ren_size count;
     _ren_index_array_data (ixarray, &type, &datablock, &start, &count);
 
@@ -38,7 +38,7 @@ _REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
     backend_data->ixarrayp = data;
     backend_data->ixarray_type = convert_ren_type_to_gl_type (type);
 
-    return REN_TRUE;
+    return TRUE;
 }
 
 void

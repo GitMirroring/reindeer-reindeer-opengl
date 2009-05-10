@@ -21,31 +21,27 @@
 #define REN__OPENGL__CONVERSION_H_
 
 #define convert_to_gl_clampf(T, a) convert_ren_##T##_to_gl_clampf(a)
-#define convert_ren_ub_to_gl_clampf(a)\
+#define convert_ren_u08_to_gl_clampf(a)\
     ( (GLclampf) ( ((GLfloat)(a)) / ((GLfloat)0xFF) ) )
-#define convert_ren_us_to_gl_clampf(a)\
+#define convert_ren_u16_to_gl_clampf(a)\
     ( (GLclampf) ( ((GLfloat)(a)) / ((GLfloat)0xFFFF) ) )
-#define convert_ren_ui_to_gl_clampf(a)\
+#define convert_ren_u32_to_gl_clampf(a)\
     ( (GLclampf) ( ((GLfloat)(a)) / ((GLfloat)0xFFFFFFFF) ) )
 #define convert_ren_sf_to_gl_clampf(a)\
     ( (GLclampf) (a) )
 #define convert_ren_df_to_gl_clampf(a)\
     ( (GLclampf) (a) )
-#define convert_ren_sx_to_gl_clampf(a)\
-    ( (GLclampf) (a) )
 
 #define convert_to_gl_clampd(T, a) convert_ren_##T##_to_gl_clampd(a)
-#define convert_ren_ub_to_gl_clampd(a)\
+#define convert_ren_u08_to_gl_clampd(a)\
     ( (GLclampd) ( ((GLdouble)(a)) / ((GLdouble)0xFF) ) )
-#define convert_ren_us_to_gl_clampd(a)\
+#define convert_ren_u16_to_gl_clampd(a)\
     ( (GLclampd) ( ((GLdouble)(a)) / ((GLdouble)0xFFFF) ) )
-#define convert_ren_ui_to_gl_clampd(a)\
+#define convert_ren_u32_to_gl_clampd(a)\
     ( (GLclampd) ( ((GLdouble)(a)) / ((GLdouble)0xFFFFFFFF) ) )
 #define convert_ren_sf_to_gl_clampd(a)\
     ( (GLclampd) (a) )
 #define convert_ren_df_to_gl_clampd(a)\
-    ( (GLclampd) (a) )
-#define convert_ren_sx_to_gl_clampd(a)\
     ( (GLclampd) (a) )
 
 #define convert_to_gl_color3(gl_color, T, components, color, conv)\
@@ -83,17 +79,17 @@
     do {\
     switch (ren_value->type)\
     {\
-        case REN_TYPE_UBYTE:\
-            convert_to_gl_color4(gl_color, ub,\
-                ren_value->num, ((const ren_ubyte *)ren_value->value), conv);\
+        case REN_TYPE_UINT08:\
+            convert_to_gl_color4(gl_color, u08,\
+                ren_value->num, ((const ren_uint08 *)ren_value->value), conv);\
         break;\
-        case REN_TYPE_USHORT:\
-            convert_to_gl_color4(gl_color, us,\
-                ren_value->num, ((const ren_ushort *)ren_value->value), conv);\
+        case REN_TYPE_UINT16:\
+            convert_to_gl_color4(gl_color, u16,\
+                ren_value->num, ((const ren_uint16 *)ren_value->value), conv);\
         break;\
-        case REN_TYPE_UINT:\
-            convert_to_gl_color4(gl_color, ui,\
-                ren_value->num, ((const ren_uint *)ren_value->value), conv);\
+        case REN_TYPE_UINT32:\
+            convert_to_gl_color4(gl_color, u32,\
+                ren_value->num, ((const ren_uint32 *)ren_value->value), conv);\
         break;\
         case REN_TYPE_SFLOAT:\
             convert_to_gl_color4(gl_color, sf,\
@@ -119,46 +115,22 @@ convert_ren_type_to_gl_type (RenType ren_type)
     {
         -1,                 /*REN_TYPE_NONE*/
         GL_UNSIGNED_BYTE,   /*REN_TYPE_BOOL*/
-        GL_BYTE,            /*REN_TYPE_SBYTE*/
-        GL_UNSIGNED_BYTE,   /*REN_TYPE_UBYTE*/
-        GL_SHORT,           /*REN_TYPE_SSHORT*/
-        GL_UNSIGNED_SHORT,  /*REN_TYPE_USHORT*/
-        GL_INT,             /*REN_TYPE_SINT*/
-        GL_UNSIGNED_INT,    /*REN_TYPE_UINT*/
-        -1,                 /*REN_TYPE_SLONG*/
-        -1,                 /*REN_TYPE_ULONG*/
-        -1,                 /*REN_TYPE_HFLOAT*/
+        GL_BYTE,            /*REN_TYPE_SINT08*/
+        GL_UNSIGNED_BYTE,   /*REN_TYPE_UINT08*/
+        GL_SHORT,           /*REN_TYPE_SINT16*/
+        GL_UNSIGNED_SHORT,  /*REN_TYPE_UINT16*/
+        GL_INT,             /*REN_TYPE_SINT32*/
+        GL_UNSIGNED_INT,    /*REN_TYPE_UINT32*/
+        -1,                 /*REN_TYPE_SINT64*/
+        -1,                 /*REN_TYPE_UINT64*/
         GL_FLOAT,           /*REN_TYPE_SFLOAT*/
         GL_DOUBLE,          /*REN_TYPE_DFLOAT*/
-        -1,                 /*REN_TYPE_HFIXED*/
-        -1,                 /*REN_TYPE_SFIXED*/
-        -1,                 /*REN_TYPE_DFIXED*/
     };
     if (ren_type < (sizeof (gl_types)/sizeof (gl_types[0])))
         return gl_types[ren_type];
     else
         return -2;
 }
-
-#if 0
-static inline GLenum
-convert_ren_vxarray_type_to_gl_vxarray_type (RenVertexArrayType vxtype)
-{
-    switch (vxtype)
-    {
-        case REN_VERTEX_ARRAY_TYPE_COORD:
-            return GL_VERTEX_ARRAY;
-        case REN_VERTEX_ARRAY_TYPE_COLOR:
-            return GL_COLOR_ARRAY;
-        case REN_VERTEX_ARRAY_TYPE_INDEX:
-            return GL_INDEX_ARRAY;
-        case REN_VERTEX_ARRAY_TYPE_NORMAL:
-            return GL_NORMAL_ARRAY;
-        default:
-            return -1;
-    }
-}
-#endif
 
 static inline GLenum
 convert_ren_prim_to_gl_prim (RenPrimitive ren_prim)
