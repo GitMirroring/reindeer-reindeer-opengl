@@ -34,19 +34,22 @@ _REN_IMPL_MANGLE(backend_fini) (void)
     return TRUE;
 }
 
-ren_size _REN_IMPL_MANGLE(backend_data_size) = sizeof (_RenBackendData);
+ren_size _REN_IMPL_MANGLE(context_data_size) = sizeof (_RenContextData);
 
+#if 0
 void
-_REN_IMPL_MANGLE(backend_data_destroy) (_RenBackendData *backend_data)
+_REN_IMPL_MANGLE(context_data_fini) (_RenContextData *context_data)
 {
 
 }
+#endif
 
 ren_bool
 _REN_IMPL_MANGLE(init) (RenReindeer *r)
 {
     glFrontFace (GL_CW);
     glEnable (GL_CULL_FACE);
+    glHint (GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
     glLightModeli (GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
 
     return TRUE;

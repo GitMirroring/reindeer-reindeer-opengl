@@ -19,6 +19,7 @@
 
 #include "opengl.h"
 #include "conversion.h"
+#include "color.h"
 
 void
 _REN_IMPL_MANGLE(lighting_enable) (RenReindeer *r)
@@ -32,26 +33,13 @@ _REN_IMPL_MANGLE(lighting_disable) (RenReindeer *r)
     glDisable (GL_LIGHTING);
 }
 
-#define _REN_IMPL_CODE_T(F, T)\
-    GLfloat gl_color[4];\
-    convert_to_gl_color4f (gl_color,T,components,color);\
-    glLightModelfv (GL_LIGHT_MODEL_AMBIENT, gl_color);
-_REN_FUNC_CLAMP (lighting_ambient)
-#undef _REN_IMPL_CODE_T
-
-static inline const GLfloat*
-get_color (const _RenValue *color, GLfloat *gl_vector)
+void
+_REN_IMPL_MANGLE(lighting_ambient) (RenReindeer *r, RenColor *color)
 {
-    #if 0 /*FIXME: This will only work when ren_sfloat == GLfloat */
-    if (color->type == REN_TYPE_SFLOAT && color->num == 4)
-    {
-        return ((const GLfloat *)color->value);
-    }
-    #endif
-    convert_ren_value_to_gl_color4f (gl_vector,color);
-    return gl_vector;
+    glLightModelfv (GL_LIGHT_MODEL_AMBIENT, get_color (color, r));
 }
 
+#if 0
 static inline const GLfloat *
 apply_attenuation (GLenum light_id, const _RenValue *attenuation)
 {
@@ -77,6 +65,7 @@ apply_attenuation (GLenum light_id, const _RenValue *attenuation)
     }
     #undef conv
 }
+#endif
 
 void
 _REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
@@ -86,26 +75,25 @@ _REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
     const GLfloat *pointer;
 
     RenLightType type;
-    const _RenValue *ambient;
-    const _RenValue *diffuse;
-    const _RenValue *specular;
+    RenColor *ambient;
+    RenColor *diffuse;
+    RenColor *specular;
     _ren_light_data (light, &type, &ambient, &diffuse, &specular);
 
-    if (ambient->type != REN_TYPE_NONE)
-        glLightfv (light_id, GL_AMBIENT, get_color(ambient, gl_vector));
-    if (diffuse->type != REN_TYPE_NONE)
-        glLightfv (light_id, GL_DIFFUSE, get_color(diffuse, gl_vector));
-    if (specular->type != REN_TYPE_NONE)
-        glLightfv (light_id, GL_SPECULAR, get_color(specular, gl_vector));
+    glLightfv (light_id, GL_AMBIENT, get_color (ambient, r));
+    glLightfv (light_id, GL_DIFFUSE, get_color (diffuse, r));
+    glLightfv (light_id, GL_SPECULAR, get_color (specular, r));
 
     switch (type)
     {
         case REN_LIGHT_TYPE_POINT_LIGHT:
         {
+            #if 0
             const _RenValue *attenuation;
             _ren_light_data_point_light (light, &attenuation);
             if (attenuation->type != REN_TYPE_NONE)
                 apply_attenuation (light_id, attenuation);
+            #endif
             glLightf (light_id, GL_SPOT_CUTOFF, 180.0);
             glLightfv (light_id, GL_POSITION, (GLfloat[4]){0.0, 0.0, 0.0, 1.0});
         }

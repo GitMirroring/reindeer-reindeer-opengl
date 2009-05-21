@@ -20,15 +20,18 @@
 #include "opengl.h"
 #include "conversion.h"
 
-#define _REN_IMPL_CODE_T(F, T)\
-    GET_BACKEND_DATA\
-    const GLvoid *start = backend_data->ixarrayp;\
-    GLenum type = backend_data->ixarray_type;\
-    ren_size elem_size = opengl_type_sizeof (type);\
-    GLenum glprim = convert_ren_prim_to_gl_prim (prim);\
-    if (glprim == -1)\
-        return;\
-    else\
-        glDrawElements (glprim, count, type, start + (offset * elem_size));
-_REN_FUNC_INDEX (primitive)
-#undef _REN_IMPL_CODE_T
+ren_bool
+_REN_IMPL_MANGLE(primitive) (RenReindeer *r,
+    RenPrimitive prim, ren_size offset, ren_size count)
+{
+    _RenContextData *context_data = _ren_context_data (r);
+    const GLvoid *start = context_data->ixarrayp;
+    GLenum type = context_data->ixarray_type;
+    ren_size elemsize = opengl_type_sizeof (type);
+    GLenum glprim = convert_ren_prim_to_gl_prim (prim);
+    if (glprim == -1)
+        return;
+    else
+        glDrawElements (glprim, count, type, start + (offset * elemsize));
+}
+

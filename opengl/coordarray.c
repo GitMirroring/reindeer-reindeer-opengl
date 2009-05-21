@@ -28,9 +28,9 @@ _REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenCoordArray *vxarray)
 {
     if (vxarray == NULL)
     {
-        GET_BACKEND_DATA
+        _RenContextData *context_data = _ren_context_data (r);
         ren_coord_array_disable (r);
-        return coord_array_unbind (r, backend_data->bound_coord);
+        return coord_array_unbind (r, context_data->bound_coord);
     }
 
     RenType type;
@@ -75,13 +75,6 @@ void
 _REN_IMPL_MANGLE(coord_array_disable) (RenReindeer *r)
 {
     glDisableClientState (GL_VERTEX_ARRAY);
-}
-
-void
-_REN_IMPL_MANGLE(coord_array_unload) (RenReindeer *r, RenCoordArray *vxarray)
-{
-    /* TODO: After this function, sharedata for vxarray needs to be set to
-    NULL.  */
 }
 
 static ren_bool

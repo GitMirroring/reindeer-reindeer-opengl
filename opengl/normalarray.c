@@ -28,9 +28,9 @@ _REN_IMPL_MANGLE(normal_array_bind) (RenReindeer *r, RenNormalArray *vxarray)
 {
     if (vxarray == NULL)
     {
-        GET_BACKEND_DATA
+        _RenContextData *context_data = _ren_context_data (r);
         ren_normal_array_disable (r);
-        return normal_array_unbind (r, backend_data->bound_normal);
+        return normal_array_unbind (r, context_data->bound_normal);
     }
 
     RenType type;
@@ -67,13 +67,6 @@ void
 _REN_IMPL_MANGLE(normal_array_disable) (RenReindeer *r)
 {
     glDisableClientState (GL_NORMAL_ARRAY);
-}
-
-void
-_REN_IMPL_MANGLE(normal_array_unload) (RenReindeer *r, RenNormalArray *vxarray)
-{
-    /* TODO: After this function, sharedata for vxarray needs to be set to
-    NULL.  */
 }
 
 static ren_bool

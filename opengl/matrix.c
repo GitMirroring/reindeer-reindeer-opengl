@@ -19,7 +19,27 @@
 
 #include "opengl.h"
 
-#include <math.h>
+struct _RenMatrixBackendData
+{
+    union
+    {
+        void (* set) (const void *m);
+        void (* float_set) (const GLfloat *m);
+        void (* double_set) (const GLdouble *m);
+    };
+    union
+    {
+        void (* mul) (const void *m);
+        void (* float_mul) (const GLfloat *m);
+        void (* double_mul) (const GLdouble *m);
+    };
+    union
+    {
+        const void *m;
+        const GLfloat *float_m;
+        const GLdouble *double_m;
+    };
+};
 
 void
 _REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
@@ -38,55 +58,17 @@ _REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
 }
 
 void
-_REN_IMPL_MANGLE(matrix_set_sf) (RenReindeer *r,
-    const ren_sfloat m[16])
+_REN_IMPL_MANGLE(matrix_set) (RenReindeer *r, RenMatrix *matrix)
 {
-    glLoadMatrixf (m);
-}
-void
-_REN_IMPL_MANGLE(matrix_set_df) (RenReindeer *r,
-    const ren_dfloat m[16])
-{
-    glLoadMatrixd (m);
+    _RenMatrixBackendData *backend_data = _ren_matrix_backend_data (matrix, r);
+    backend_data->set (backend_data->m);
 }
 
 void
-_REN_IMPL_MANGLE(matrix_set_transpose_sf) (RenReindeer *r,
-    const ren_sfloat m[16])
+_REN_IMPL_MANGLE(matrix_mul) (RenReindeer *r, RenMatrix *matrix)
 {
-    glLoadTransposeMatrixf (m);
-}
-void
-_REN_IMPL_MANGLE(matrix_set_transpose_df) (RenReindeer *r,
-    const ren_dfloat m[16])
-{
-    glLoadTransposeMatrixd (m);
-}
-
-void
-_REN_IMPL_MANGLE(matrix_mul_sf) (RenReindeer *r,
-    const ren_sfloat m[16])
-{
-    glMultMatrixf (m);
-}
-void
-_REN_IMPL_MANGLE(matrix_mul_df) (RenReindeer *r,
-    const ren_dfloat m[16])
-{
-    glMultMatrixd (m);
-}
-
-void
-_REN_IMPL_MANGLE(matrix_mul_transpose_sf) (RenReindeer *r,
-    const ren_sfloat m[16])
-{
-    glMultTransposeMatrixf (m);
-}
-void
-_REN_IMPL_MANGLE(matrix_mul_transpose_df) (RenReindeer *r,
-    const ren_dfloat m[16])
-{
-    glMultTransposeMatrixd (m);
+    _RenMatrixBackendData *backend_data = _ren_matrix_backend_data (matrix, r);
+    backend_data->mul (backend_data->m);
 }
 
 void
@@ -113,4 +95,45 @@ _REN_IMPL_MANGLE(viewport) (RenReindeer *r,
     ren_uint32 width, ren_uint32 height)
 {
     glViewport (x, y, width, height);
+}
+
+ren_size
+_REN_IMPL_MANGLE(matrix_backend_data_size) = sizeof (_RenMatrixBackendData);
+
+void
+_REN_IMPL_MANGLE(matrix_backend_data_init) (RenMatrix *matrix,
+    _RenMatrixBackendData *backend_data)
+{
+    const void* data;
+    RenType type;
+    ren_bool transposed;
+    _ren_matrix_data (matrix, &data, NULL, NULL, &type, &transposed);
+    backend_data->m = data;
+    switch (type)
+    {
+        case REN_TYPE_SFLOAT:
+            if (transposed)
+            {
+                backend_data->float_set = glLoadTransposeMatrixf;
+                backend_data->float_mul = glMultTransposeMatrixf;
+            }
+            else
+            {
+                backend_data->float_set = glLoadMatrixf;
+                backend_data->float_mul = glMultMatrixf;
+            }
+        return;
+        case REN_TYPE_DFLOAT:
+            if (transposed)
+            {
+                backend_data->double_set = glLoadTransposeMatrixd;
+                backend_data->double_mul = glMultTransposeMatrixd;
+            }
+            else
+            {
+                backend_data->double_set = glLoadMatrixd;
+                backend_data->double_mul = glMultMatrixd;
+            }
+        return;
+    }
 }

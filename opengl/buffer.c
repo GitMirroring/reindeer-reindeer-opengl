@@ -19,6 +19,7 @@
 
 #include "opengl.h"
 #include "conversion.h"
+#include "color.h"
 
 void
 _REN_IMPL_MANGLE(clear) (RenReindeer *r, RenBuffer buffers)
@@ -33,24 +34,18 @@ _REN_IMPL_MANGLE(clear) (RenReindeer *r, RenBuffer buffers)
     glClear (arg);
 }
 
-#define conv convert_to_gl_clampf
-#define _REN_IMPL_CODE_T(F, T)\
-    if (components == 3)\
-        glClearColor (conv(T, color[0]), conv(T, color[1]),\
-            conv(T, color[2]), 1.0);\
-    else if (components == 4)\
-        glClearColor (conv(T, color[0]), conv(T, color[1]),\
-            conv(T, color[2]), conv(T, color[3]));
-_REN_FUNC_CLAMP (clear_color)
-#undef _REN_IMPL_CODE_T
-#undef conv
+void
+_REN_IMPL_MANGLE(clear_color) (RenReindeer *r, RenColor *color)
+{
+    const GLfloat *c = get_color (color, r);
+    glClearColor (c[0], c[1], c[2], c[3]);
+}
 
-#define conv convert_to_gl_clampd
-#define _REN_IMPL_CODE_T(F, T)\
-    glClearDepth (conv (T, depth));
-_REN_FUNC_CLAMP (clear_depth)
-#undef _REN_IMPL_CODE_T
-#undef conv
+void
+_REN_IMPL_MANGLE(clear_depth) (RenReindeer *r, ren_dfloat depth)
+{
+    glClearDepth (depth);
+}
 
 void
 _REN_IMPL_MANGLE(depth_test) (RenReindeer *r, RenTest test)
