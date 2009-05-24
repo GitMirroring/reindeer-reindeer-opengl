@@ -21,19 +21,19 @@
 #include "color.h"
 
 void
-_REN_IMPL_MANGLE(lighting_enable) (RenReindeer *r)
+REN_IMPL_MANGLE(lighting_enable) (RenReindeer *r)
 {
     glEnable (GL_LIGHTING);
 }
 
 void
-_REN_IMPL_MANGLE(lighting_disable) (RenReindeer *r)
+REN_IMPL_MANGLE(lighting_disable) (RenReindeer *r)
 {
     glDisable (GL_LIGHTING);
 }
 
 void
-_REN_IMPL_MANGLE(lighting_ambient) (RenReindeer *r, RenColor *color)
+REN_IMPL_MANGLE(lighting_ambient) (RenReindeer *r, RenColor *color)
 {
     glLightModelfv (GL_LIGHT_MODEL_AMBIENT, get_color (color, r));
 }
@@ -42,7 +42,7 @@ _REN_IMPL_MANGLE(lighting_ambient) (RenReindeer *r, RenColor *color)
 static inline const GLfloat *
 apply_attenuation (GLenum light_id, const RenVector *attenuation)
 {
-    GLfloat *k = _ren_vector_backend_data (attenuation, r)->float_data;
+    GLfloat *k = ren_vector_backend_data (attenuation, r)->float_data;
     glLightf (light_id, GL_CONSTANT_ATTENUATION, k[0]);
     glLightf (light_id, GL_LINEAR_ATTENUATION, k[1]);
     glLightf (light_id, GL_QUADRATIC_ATTENUATION, k[2]);
@@ -50,7 +50,7 @@ apply_attenuation (GLenum light_id, const RenVector *attenuation)
 #endif
 
 void
-_REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
+REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
 {
     GLenum light_id = GL_LIGHT0 + index;
     GLfloat gl_vector[4];
@@ -60,7 +60,7 @@ _REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
     RenColor *ambient;
     RenColor *diffuse;
     RenColor *specular;
-    _ren_light_data (light, &type, &ambient, &diffuse, &specular);
+    ren_light_data (light, &type, &ambient, &diffuse, &specular);
 
     glLightfv (light_id, GL_AMBIENT, get_color (ambient, r));
     glLightfv (light_id, GL_DIFFUSE, get_color (diffuse, r));
@@ -83,13 +83,13 @@ _REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
 }
 
 void
-_REN_IMPL_MANGLE(light_enable) (RenReindeer *r, ren_uint32 index)
+REN_IMPL_MANGLE(light_enable) (RenReindeer *r, ren_uint32 index)
 {
     glEnable (GL_LIGHT0 + index);
 }
 
 void
-_REN_IMPL_MANGLE(light_disable) (RenReindeer *r, ren_uint32 index)
+REN_IMPL_MANGLE(light_disable) (RenReindeer *r, ren_uint32 index)
 {
     glDisable (GL_LIGHT0 + index);
 }

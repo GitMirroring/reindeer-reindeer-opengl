@@ -21,19 +21,19 @@
 #include "conversion.h"
 
 ren_bool
-_REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
+REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
 {
-    _RenContextData *context_data = _ren_context_data (r);
+    RenContextData *context_data = ren_context_data (r);
     RenType type;
     RenDataBlock *datablock;
     ren_size start;
     ren_size count;
-    _ren_index_array_data (ixarray, &type, &datablock, &start, &count);
+    ren_index_array_data (ixarray, &type, &datablock, &start, &count);
 
     const void *data;
     ren_size size;
     RenUsage usage;
-    _ren_data_block_data (datablock, &data, &size, &usage);
+    ren_data_block_data (datablock, &data, &size, &usage);
 
     context_data->ixarrayp = data;
     context_data->ixarray_type = convert_ren_type_to_gl_type (type);

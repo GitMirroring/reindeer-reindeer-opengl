@@ -42,7 +42,7 @@ struct _RenMatrixBackendData
 };
 
 void
-_REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
+REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
 {
     switch (mode)
     {
@@ -58,39 +58,39 @@ _REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
 }
 
 void
-_REN_IMPL_MANGLE(matrix_set) (RenReindeer *r, RenMatrix *matrix)
+REN_IMPL_MANGLE(matrix_set) (RenReindeer *r, RenMatrix *matrix)
 {
-    _RenMatrixBackendData *backend_data = _ren_matrix_backend_data (matrix, r);
+    RenMatrixBackendData *backend_data = ren_matrix_backend_data (matrix, r);
     backend_data->set (backend_data->m);
 }
 
 void
-_REN_IMPL_MANGLE(matrix_mul) (RenReindeer *r, RenMatrix *matrix)
+REN_IMPL_MANGLE(matrix_mul) (RenReindeer *r, RenMatrix *matrix)
 {
-    _RenMatrixBackendData *backend_data = _ren_matrix_backend_data (matrix, r);
+    RenMatrixBackendData *backend_data = ren_matrix_backend_data (matrix, r);
     backend_data->mul (backend_data->m);
 }
 
 void
-_REN_IMPL_MANGLE(matrix_identity) (RenReindeer *r)
+REN_IMPL_MANGLE(matrix_identity) (RenReindeer *r)
 {
     glLoadIdentity ();
 }
 
 void
-_REN_IMPL_MANGLE(matrix_push) (RenReindeer *r)
+REN_IMPL_MANGLE(matrix_push) (RenReindeer *r)
 {
     glPushMatrix ();
 }
 
 void
-_REN_IMPL_MANGLE(matrix_pop) (RenReindeer *r)
+REN_IMPL_MANGLE(matrix_pop) (RenReindeer *r)
 {
     glPopMatrix ();
 }
 
 void
-_REN_IMPL_MANGLE(viewport) (RenReindeer *r,
+REN_IMPL_MANGLE(viewport) (RenReindeer *r,
     ren_uint32 x,     ren_uint32 y,
     ren_uint32 width, ren_uint32 height)
 {
@@ -98,16 +98,16 @@ _REN_IMPL_MANGLE(viewport) (RenReindeer *r,
 }
 
 ren_size
-_REN_IMPL_MANGLE(matrix_backend_data_size) = sizeof (_RenMatrixBackendData);
+REN_IMPL_MANGLE(matrix_backend_data_size) = sizeof (RenMatrixBackendData);
 
 void
-_REN_IMPL_MANGLE(matrix_backend_data_init) (RenMatrix *matrix,
-    _RenMatrixBackendData *backend_data)
+REN_IMPL_MANGLE(matrix_backend_data_init) (RenMatrix *matrix,
+    RenMatrixBackendData *backend_data)
 {
     const void* data;
     RenType type;
     ren_bool transposed;
-    _ren_matrix_data (matrix, &data, NULL, NULL, &type, &transposed);
+    ren_matrix_data (matrix, &data, NULL, NULL, &type, &transposed);
     backend_data->m = data;
     switch (type)
     {

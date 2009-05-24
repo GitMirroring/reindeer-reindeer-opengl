@@ -22,7 +22,7 @@
 #include "color.h"
 
 void
-_REN_IMPL_MANGLE(clear) (RenReindeer *r, RenBuffer buffers)
+REN_IMPL_MANGLE(clear) (RenReindeer *r, RenBuffer buffers)
 {
     GLbitfield arg = 0;
 
@@ -35,20 +35,20 @@ _REN_IMPL_MANGLE(clear) (RenReindeer *r, RenBuffer buffers)
 }
 
 void
-_REN_IMPL_MANGLE(clear_color) (RenReindeer *r, RenColor *color)
+REN_IMPL_MANGLE(clear_color) (RenReindeer *r, RenColor *color)
 {
     const GLfloat *c = get_color (color, r);
     glClearColor (c[0], c[1], c[2], c[3]);
 }
 
 void
-_REN_IMPL_MANGLE(clear_depth) (RenReindeer *r, ren_dfloat depth)
+REN_IMPL_MANGLE(clear_depth) (RenReindeer *r, ren_dfloat depth)
 {
     glClearDepth (depth);
 }
 
 void
-_REN_IMPL_MANGLE(depth_test) (RenReindeer *r, RenTest test)
+REN_IMPL_MANGLE(depth_test) (RenReindeer *r, RenTest test)
 {
     if (test == REN_TEST_NONE)
         glDisable (GL_DEPTH_TEST);

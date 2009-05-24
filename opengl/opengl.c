@@ -19,33 +19,30 @@
 
 #include "opengl.h"
 
-RenBackend *_ren__opengl__backend = NULL;
-
 ren_bool
-_REN_IMPL_MANGLE(backend_init) (RenBackend *backend)
-{
-    _ren__opengl__backend = backend;
-    return TRUE;
-}
-
-ren_bool
-_REN_IMPL_MANGLE(backend_fini) (void)
+REN_IMPL_MANGLE(backend_init) (RenBackend *backend)
 {
     return TRUE;
 }
 
-ren_size _REN_IMPL_MANGLE(context_data_size) = sizeof (_RenContextData);
+ren_bool
+REN_IMPL_MANGLE(backend_fini) (void)
+{
+    return TRUE;
+}
+
+ren_size REN_IMPL_MANGLE(context_data_size) = sizeof (RenContextData);
 
 #if 0
 void
-_REN_IMPL_MANGLE(context_data_fini) (_RenContextData *context_data)
+REN_IMPL_MANGLE(context_data_fini) (RenContextData *context_data)
 {
 
 }
 #endif
 
 ren_bool
-_REN_IMPL_MANGLE(init) (RenReindeer *r)
+REN_IMPL_MANGLE(init) (RenReindeer *r)
 {
     glFrontFace (GL_CW);
     glEnable (GL_CULL_FACE);
@@ -56,13 +53,13 @@ _REN_IMPL_MANGLE(init) (RenReindeer *r)
 }
 
 void
-_REN_IMPL_MANGLE(flush) (RenReindeer *r)
+REN_IMPL_MANGLE(flush) (RenReindeer *r)
 {
     glFlush ();
 }
 
 void
-_REN_IMPL_MANGLE(finish) (RenReindeer *r)
+REN_IMPL_MANGLE(finish) (RenReindeer *r)
 {
     glFinish ();
 }

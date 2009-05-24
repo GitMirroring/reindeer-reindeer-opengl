@@ -21,10 +21,10 @@
 #include "conversion.h"
 
 ren_bool
-_REN_IMPL_MANGLE(primitive) (RenReindeer *r,
+REN_IMPL_MANGLE(primitive) (RenReindeer *r,
     RenPrimitive prim, ren_size offset, ren_size count)
 {
-    _RenContextData *context_data = _ren_context_data (r);
+    RenContextData *context_data = ren_context_data (r);
     const GLvoid *start = context_data->ixarrayp;
     GLenum type = context_data->ixarray_type;
     ren_size elemsize = opengl_type_sizeof (type);

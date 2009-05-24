@@ -20,20 +20,20 @@
 #include "color.h"
 
 ren_size
-_REN_IMPL_MANGLE(color_backend_data_size) = sizeof (_RenColorBackendData);
+REN_IMPL_MANGLE(color_backend_data_size) = sizeof (RenColorBackendData);
 
 #if 0
 void
-_REN_IMPL_MANGLE(color_backend_data_init) (RenColor *color,
-    _RenColorBackendData *backend_data)
+REN_IMPL_MANGLE(color_backend_data_init) (RenColor *color,
+    RenColorBackendData *backend_data)
 {
 
 }
 #endif
 
 void
-_REN_IMPL_MANGLE(color_backend_data_fini) (RenColor *color,
-    _RenColorBackendData *backend_data)
+REN_IMPL_MANGLE(color_backend_data_fini) (RenColor *color,
+    RenColorBackendData *backend_data)
 {
     #if 0
     if (backend_data->converted != NULL)
@@ -45,13 +45,13 @@ _REN_IMPL_MANGLE(color_backend_data_fini) (RenColor *color,
 }
 
 void
-_REN_IMPL_MANGLE(color_backend_data_update) (RenColor *color,
-    _RenColorBackendData *backend_data)
+REN_IMPL_MANGLE(color_backend_data_update) (RenColor *color,
+    RenColorBackendData *backend_data)
 {
     const void *data;
     RenColorFormat format;
     RenType type;
-    _ren_color_data (color, &data, &format, &type);
+    ren_color_data (color, &data, &format, &type);
     #if 0 /* TODO */
     if (format != REN_COLOR_FORMAT_RGBA || type != REN_TYPE_SFLOAT)
     {

@@ -35,7 +35,7 @@ get_color (RenColor *color, RenReindeer *r)
     if (color == NULL)
         return black;
     else
-        return _ren_color_backend_data (color, r)->color_data;
+        return ren_color_backend_data (color, r)->color_data;
 }
 
 #endif /* REN__OPENGL__COLOR_H */

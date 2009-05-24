@@ -24,18 +24,18 @@ static ren_bool
 color_array_unbind (RenReindeer *r, RenColorArray *vxarray);
 
 ren_bool
-_REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
+REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
 {
     if (vxarray == NULL)
     {
-        _RenContextData *context_data = _ren_context_data (r);
+        RenContextData *context_data = ren_context_data (r);
         ren_color_array_disable (r);
         return color_array_unbind (r, context_data->bound_color);
     }
 
     RenType type;
     RenColorFormat format;
-    _ren_color_array_type (vxarray, &type, &format);
+    ren_color_array_type (vxarray, &type, &format);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
         return FALSE;
@@ -44,12 +44,12 @@ _REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
     ren_size start;
     ren_size count;
     ren_size stride;
-    _ren_color_array_data (vxarray, &datablock, &start, &count, &stride);
+    ren_color_array_data (vxarray, &datablock, &start, &count, &stride);
 
     const void *data;
     ren_size size;
     RenUsage usage;
-    _ren_data_block_data (datablock, &data, &size, &usage);
+    ren_data_block_data (datablock, &data, &size, &usage);
 
     GLint num = 3; /*FIXME*/
     if (num > 4)
@@ -59,13 +59,13 @@ _REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
 }
 
 void
-_REN_IMPL_MANGLE(color_array_enable) (RenReindeer *r)
+REN_IMPL_MANGLE(color_array_enable) (RenReindeer *r)
 {
     glEnableClientState (GL_COLOR_ARRAY);
 }
 
 void
-_REN_IMPL_MANGLE(color_array_disable) (RenReindeer *r)
+REN_IMPL_MANGLE(color_array_disable) (RenReindeer *r)
 {
     glDisableClientState (GL_COLOR_ARRAY);
 }

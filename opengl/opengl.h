@@ -20,14 +20,14 @@
 #ifndef REN__OPENGL__OPENGL_H_
 #define REN__OPENGL__OPENGL_H_
 
-#define _REN_IMPL_NAME opengl
+#ifndef REN_IMPL_NAME
+#define REN_IMPL_NAME opengl
+#endif
 
 #include <ren/ren.h>
 #include <ren/impl.h>
 
 #include <GL/gl.h>
-
-extern RenBackend *_ren__opengl__backend;
 
 struct _RenContextData
 {
