@@ -18,7 +18,6 @@
 */
 
 #include "opengl.h"
-#include "conversion.h"
 #include "color.h"
 
 void
@@ -41,29 +40,12 @@ _REN_IMPL_MANGLE(lighting_ambient) (RenReindeer *r, RenColor *color)
 
 #if 0
 static inline const GLfloat *
-apply_attenuation (GLenum light_id, const _RenValue *attenuation)
+apply_attenuation (GLenum light_id, const RenVector *attenuation)
 {
-    #define conv convert_to_gl_clampf
-    switch (attenuation->type)
-    {
-        case REN_TYPE_SFLOAT:
-            glLightf (light_id, GL_CONSTANT_ATTENUATION,
-                conv (sf, ((ren_sfloat *)attenuation->value)[0]));
-            glLightf (light_id, GL_LINEAR_ATTENUATION,
-                conv (sf, ((ren_sfloat *)attenuation->value)[1]));
-            glLightf (light_id, GL_QUADRATIC_ATTENUATION,
-                conv (sf, ((ren_sfloat *)attenuation->value)[2]));
-        break;
-        case REN_TYPE_DFLOAT:
-            glLightf (light_id, GL_CONSTANT_ATTENUATION,
-                conv (df, ((ren_dfloat *)attenuation->value)[0]));
-            glLightf (light_id, GL_LINEAR_ATTENUATION,
-                conv (df, ((ren_dfloat *)attenuation->value)[1]));
-            glLightf (light_id, GL_QUADRATIC_ATTENUATION,
-                conv (df, ((ren_dfloat *)attenuation->value)[2]));
-        break;
-    }
-    #undef conv
+    GLfloat *k = _ren_vector_backend_data (attenuation, r)->float_data;
+    glLightf (light_id, GL_CONSTANT_ATTENUATION, k[0]);
+    glLightf (light_id, GL_LINEAR_ATTENUATION, k[1]);
+    glLightf (light_id, GL_QUADRATIC_ATTENUATION, k[2]);
 }
 #endif
 
@@ -89,10 +71,9 @@ _REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
         case REN_LIGHT_TYPE_POINT_LIGHT:
         {
             #if 0
-            const _RenValue *attenuation;
+            const RenVector *attenuation;
             _ren_light_data_point_light (light, &attenuation);
-            if (attenuation->type != REN_TYPE_NONE)
-                apply_attenuation (light_id, attenuation);
+            apply_attenuation (light_id, attenuation);
             #endif
             glLightf (light_id, GL_SPOT_CUTOFF, 180.0);
             glLightfv (light_id, GL_POSITION, (GLfloat[4]){0.0, 0.0, 0.0, 1.0});
