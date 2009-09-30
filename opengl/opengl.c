@@ -33,9 +33,23 @@ REN_IMPL_MANGLE(backend_fini) (void)
 
 ren_size REN_IMPL_MANGLE(context_data_size) = sizeof (RenContextData);
 
+void
+REN_IMPL_MANGLE(context_data_init) (RenContextData *cdata)
+{
+    cdata->prev_object = NULL;
+    cdata->prev_template = NULL;
+    cdata->prev_mode = 0;
+    cdata->curr_coord_array = NULL;
+    cdata->prev_coord_array = NULL;
+    cdata->curr_color_array = NULL;
+    cdata->prev_color_array = NULL;
+    cdata->curr_normal_array = NULL;
+    cdata->prev_normal_array = NULL;
+}
+
 #if 0
 void
-REN_IMPL_MANGLE(context_data_fini) (RenContextData *context_data)
+REN_IMPL_MANGLE(context_data_fini) (RenContextData *cdata)
 {
 
 }

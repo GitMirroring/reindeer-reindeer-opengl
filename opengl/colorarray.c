@@ -30,7 +30,7 @@ REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
     {
         RenContextData *context_data = ren_context_data (r);
         ren_color_array_disable (r);
-        return color_array_unbind (r, context_data->bound_color);
+        return color_array_unbind (r, context_data->curr_color_array);
     }
 
     RenType type;

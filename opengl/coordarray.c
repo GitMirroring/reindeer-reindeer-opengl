@@ -30,7 +30,7 @@ REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenCoordArray *vxarray)
     {
         RenContextData *context_data = ren_context_data (r);
         ren_coord_array_disable (r);
-        return coord_array_unbind (r, context_data->bound_coord);
+        return coord_array_unbind (r, context_data->curr_coord_array);
     }
 
     RenType type;

@@ -76,7 +76,14 @@ REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
             apply_attenuation (light_id, attenuation);
             #endif
             glLightf (light_id, GL_SPOT_CUTOFF, 180.0);
-            glLightfv (light_id, GL_POSITION, (GLfloat[4]){0.0, 0.0, 0.0, 1.0});
+            glLightfv (light_id, GL_POSITION,
+                (GLfloat[4]) {0.0, 0.0, 0.0, 1.0});
+        }
+        break;
+        case REN_LIGHT_TYPE_DIRECTIONAL:
+        {
+            glLightfv (light_id, GL_POSITION,
+                (GLfloat[4]) {0.0, 0.0, 1.0, 0.0});
         }
         break;
     }

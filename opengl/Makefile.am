@@ -8,10 +8,15 @@ libreindeer_opengl_la_SOURCES = \
     buffer.c matrix.c \
     coordarray.c colorarray.c normalarray.c \
     indexarray.c primitive.c \
+    object.c \
     light.c
+
 libreindeer_opengl_la_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
+
 libreindeer_opengl_la_CFLAGS = $(REN_CFLAGS)
+
 libreindeer_opengl_la_LIBADD = $(LTLIBOBJS) $(REN_LIBS)
+
 libreindeer_opengl_la_LDFLAGS = -module -version-info 0:0:0
 
 #libreindeer_mesagl_la_SOURCES = $(libreindeer_opengl_la_SOURCES)

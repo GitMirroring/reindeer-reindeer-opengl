@@ -31,9 +31,15 @@
 
 struct _RenContextData
 {
-    RenCoordArray* bound_coord;
-    RenColorArray* bound_color;
-    RenNormalArray* bound_normal;
+    RenObject *prev_object;
+    RenTemplate *prev_template;
+    ren_uint32 prev_mode;
+    RenCoordArray* curr_coord_array;
+    RenCoordArray* prev_coord_array;
+    RenColorArray* curr_color_array;
+    RenColorArray* prev_color_array;
+    RenNormalArray* curr_normal_array;
+    RenNormalArray* prev_normal_array;
 
     const GLvoid *ixarrayp; /* NULL if server element array is bound. */
     GLenum ixarray_type;
