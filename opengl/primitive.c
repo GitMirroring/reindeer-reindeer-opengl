@@ -24,9 +24,9 @@ ren_bool
 REN_IMPL_MANGLE(primitive) (RenReindeer *r,
     RenPrimitive prim, ren_size offset, ren_size count)
 {
-    RenContextData *context_data = ren_context_data (r);
-    const GLvoid *start = context_data->ixarrayp;
-    GLenum type = context_data->ixarray_type;
+    RenReindeerBackData *back_data = ren_reindeer_back_data (r);
+    const GLvoid *start = back_data->ixarrayp;
+    GLenum type = back_data->ixarray_type;
     ren_size elemsize = opengl_type_sizeof (type);
     GLenum glprim = convert_ren_prim_to_gl_prim (prim);
     if (glprim == -1)

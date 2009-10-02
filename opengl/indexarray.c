@@ -23,7 +23,7 @@
 ren_bool
 REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
 {
-    RenContextData *context_data = ren_context_data (r);
+    RenReindeerBackData *back_data = ren_reindeer_back_data (r);
     RenType type;
     RenDataBlock *datablock;
     ren_size start;
@@ -35,8 +35,8 @@ REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
     RenUsage usage;
     ren_data_block_data (datablock, &data, &size, &usage);
 
-    context_data->ixarrayp = data;
-    context_data->ixarray_type = convert_ren_type_to_gl_type (type);
+    back_data->ixarrayp = data;
+    back_data->ixarray_type = convert_ren_type_to_gl_type (type);
 
     return TRUE;
 }

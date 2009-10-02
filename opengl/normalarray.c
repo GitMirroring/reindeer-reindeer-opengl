@@ -28,9 +28,9 @@ REN_IMPL_MANGLE(normal_array_bind) (RenReindeer *r, RenNormalArray *vxarray)
 {
     if (vxarray == NULL)
     {
-        RenContextData *context_data = ren_context_data (r);
+        RenReindeerBackData *back_data = ren_reindeer_back_data (r);
         ren_normal_array_disable (r);
-        return normal_array_unbind (r, context_data->curr_normal_array);
+        return normal_array_unbind (r, back_data->curr_normal_array);
     }
 
     RenType type;

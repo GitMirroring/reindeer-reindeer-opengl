@@ -19,34 +19,33 @@
 
 #include "color.h"
 
+RenColorBackDataKey *color_bd_key;
+
 ren_size
-REN_IMPL_MANGLE(color_backend_data_size) = sizeof (RenColorBackendData);
+REN_IMPL_PRIV_MANGLE(color_bd_size) = sizeof (RenColorBackData);
 
 #if 0
 void
-REN_IMPL_MANGLE(color_backend_data_init) (RenColor *color,
-    RenColorBackendData *backend_data)
+REN_IMPL_PRIV_MANGLE(color_bd_init) (RenColor *color, RenColorBackData *back_data)
 {
 
 }
 #endif
 
+#if 0
 void
-REN_IMPL_MANGLE(color_backend_data_fini) (RenColor *color,
-    RenColorBackendData *backend_data)
+REN_IMPL_PRIV_MANGLE(color_bd_fini) (RenColor *color, RenColorBackData *back_data)
 {
-    #if 0
-    if (backend_data->converted != NULL)
+    if (back_data->converted != NULL)
     {
         _ren_color_convert_unref (color,
             REN_COLOR_FORMAT_RGBA, REN_TYPE_SFLOAT);
     }
-    #endif
 }
+#endif
 
 void
-REN_IMPL_MANGLE(color_backend_data_update) (RenColor *color,
-    RenColorBackendData *backend_data)
+REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color, RenColorBackData *back_data)
 {
     const void *data;
     RenColorFormat format;
@@ -55,14 +54,14 @@ REN_IMPL_MANGLE(color_backend_data_update) (RenColor *color,
     #if 0 /* TODO */
     if (format != REN_COLOR_FORMAT_RGBA || type != REN_TYPE_SFLOAT)
     {
-        backend_data->converted = _ren_color_convert_ref (color,
+        back_data->converted = _ren_color_convert_ref (color,
             REN_COLOR_FORMAT_RGBA, REN_TYPE_SFLOAT);
-        backend_data->color_data = backend_data->converted;
+        back_data->color_data = back_data->converted;
     }
     else
     #endif
     {
-        backend_data->converted = NULL;
-        backend_data->color_data = data;
+        back_data->converted = NULL;
+        back_data->color_data = data;
     }
 }

@@ -17,8 +17,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef REN__OPENGL__CONVERSION_H_
-#define REN__OPENGL__CONVERSION_H_
+#ifndef _REN__OPENGL__CONVERSION_H
+#define _REN__OPENGL__CONVERSION_H
 
 static inline GLenum
 convert_ren_type_to_gl_type (RenType ren_type)
@@ -113,4 +113,4 @@ opengl_type_sizeof (GLenum type)
     return 0;
 }
 
-#endif /* REN__OPENGL__CONVERSION_H_ */
+#endif /* _REN__OPENGL__CONVERSION_H */

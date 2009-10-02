@@ -18,42 +18,46 @@
 */
 
 #include "opengl.h"
+#include "color.h"
+#include "matrix.h"
 
 ren_bool
 REN_IMPL_MANGLE(backend_init) (RenBackend *backend)
 {
+    color_bd_key = ren_color_back_data_key_new (
+        REN_IMPL_PRIV_MANGLE(color_bd_size),
+        NULL,
+        NULL,
+        REN_IMPL_PRIV_MANGLE(color_bd_update)
+    );
+    matrix_bd_key = ren_matrix_back_data_key_new (
+        REN_IMPL_PRIV_MANGLE(matrix_bd_size),
+        REN_IMPL_PRIV_MANGLE(matrix_bd_init),
+        NULL,
+        NULL
+    );
     return TRUE;
 }
 
 ren_bool
 REN_IMPL_MANGLE(backend_fini) (void)
 {
+    ren_color_back_data_key_unref (color_bd_key);
+    ren_matrix_back_data_key_unref (matrix_bd_key);
     return TRUE;
 }
 
-ren_size REN_IMPL_MANGLE(context_data_size) = sizeof (RenContextData);
+ren_size REN_IMPL_MANGLE(reindeer_back_data_size) = sizeof (RenReindeerBackData);
 
 void
-REN_IMPL_MANGLE(context_data_init) (RenContextData *cdata)
+REN_IMPL_MANGLE(reindeer_init) (RenReindeer *r, RenReindeerBackData *back_data)
 {
-    cdata->prev_object = NULL;
-    cdata->prev_template = NULL;
-    cdata->prev_mode = 0;
-    cdata->curr_coord_array = NULL;
-    cdata->prev_coord_array = NULL;
-    cdata->curr_color_array = NULL;
-    cdata->prev_color_array = NULL;
-    cdata->curr_normal_array = NULL;
-    cdata->prev_normal_array = NULL;
 }
 
-#if 0
 void
-REN_IMPL_MANGLE(context_data_fini) (RenContextData *cdata)
+REN_IMPL_MANGLE(reindeer_fini) (RenReindeer *r, RenReindeerBackData *back_data)
 {
-
 }
-#endif
 
 ren_bool
 REN_IMPL_MANGLE(init) (RenReindeer *r)

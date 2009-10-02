@@ -23,27 +23,27 @@
 
 static void
 object_coord_array_bind (RenReindeer *r,
-    RenContextData *cdata, RenCoordArray *coord_array);
+    RenReindeerBackData *back_data, RenCoordArray *coord_array);
 static void
 object_normal_array_bind (RenReindeer *r,
-    RenContextData *cdata, RenNormalArray *normal_array);
+    RenReindeerBackData *back_data, RenNormalArray *normal_array);
 
 #define BIND_ARRAY(ARRAY,GL_ARRAY)\
     G_STMT_START {\
-    if (cdata->curr_##ARRAY != ARRAY)\
+    if (back_data->curr_##ARRAY != ARRAY)\
     {\
         if (ARRAY == NULL)\
         {\
-            cdata->prev_##ARRAY = cdata->curr_##ARRAY;\
+            back_data->prev_##ARRAY = back_data->curr_##ARRAY;\
             glDisableClientState (GL_ARRAY);\
         }\
         else\
         {\
-            if (cdata->curr_##ARRAY != NULL ||\
-                ARRAY != cdata->prev_##ARRAY)\
+            if (back_data->curr_##ARRAY != NULL ||\
+                ARRAY != back_data->prev_##ARRAY)\
             {\
-                object_##ARRAY##_bind (r, cdata, ARRAY);\
-                if (cdata->curr_##ARRAY == NULL)\
+                object_##ARRAY##_bind (r, back_data, ARRAY);\
+                if (back_data->curr_##ARRAY == NULL)\
                     glEnableClientState (GL_ARRAY);\
             }\
             else\
@@ -51,7 +51,7 @@ object_normal_array_bind (RenReindeer *r,
                 glEnableClientState (GL_ARRAY);\
             }\
         }\
-        cdata->curr_##ARRAY = ARRAY;\
+        back_data->curr_##ARRAY = ARRAY;\
     } } G_STMT_END
 
 REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
@@ -63,8 +63,8 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
     ren_object_data (object, &template,
         &coord_array, &color_array, &normal_array);
 
-    RenContextData *cdata = ren_context_data (r);
-    ren_uint32 prev_mode = cdata->prev_mode;
+    RenReindeerBackData *back_data = ren_reindeer_back_data (r);
+    ren_uint32 prev_mode = back_data->prev_mode;
     ren_uint32 mode;
 
     RenIndexArray *ix_array;
@@ -73,9 +73,9 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
     ren_template_data_primitives (template,
         &ix_array, &num_primitives, &primitives);
 
-    if (cdata->prev_object != object)
+    if (back_data->prev_object != object)
     {
-        cdata->prev_object = object;
+        back_data->prev_object = object;
 
         BIND_ARRAY (coord_array, GL_VERTEX_ARRAY);
         //BIND_ARRAY (color_array, GL_COLOR_ARRAY);
@@ -84,13 +84,13 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
             Actually the code for coord_array could be a bit more
             simple since it can never be set to NULL.  */
 
-        RenTemplate *prev_template = cdata->prev_template;
+        RenTemplate *prev_template = back_data->prev_template;
         if (prev_template != template)
         {
             mode = primitives[0].mode;
             ren_object_begin_mode (r, prev_template, prev_mode, object, mode, NULL/*TODO: user_data*/);
             prev_mode = mode;
-            cdata->prev_template = template;
+            back_data->prev_template = template;
         }
     }
 
@@ -121,12 +121,12 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
         else
             glDrawArrays (glprim, primitive->offset, vxcount);
     }
-    cdata->prev_mode = mode;
+    back_data->prev_mode = mode;
 }
 
 static void
 object_coord_array_bind (RenReindeer *r,
-    RenContextData *cdata, RenCoordArray *coord_array)
+    RenReindeerBackData *back_data, RenCoordArray *coord_array)
 {
     RenType type;
     ren_uint08 num;
@@ -155,7 +155,7 @@ object_coord_array_bind (RenReindeer *r,
 
 static void
 object_normal_array_bind (RenReindeer *r,
-    RenContextData *cdata, RenNormalArray *normal_array)
+    RenReindeerBackData *back_data, RenNormalArray *normal_array)
 {
     RenType type;
     ren_uint08 num;

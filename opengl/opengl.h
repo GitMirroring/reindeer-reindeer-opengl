@@ -17,8 +17,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef REN__OPENGL__OPENGL_H_
-#define REN__OPENGL__OPENGL_H_
+#ifndef _REN__OPENGL__OPENGL_H
+#define _REN__OPENGL__OPENGL_H
 
 #ifndef REN_IMPL_NAME
 #define REN_IMPL_NAME opengl
@@ -29,7 +29,7 @@
 
 #include <GL/gl.h>
 
-struct _RenContextData
+struct _RenReindeerBackData
 {
     RenObject *prev_object;
     RenTemplate *prev_template;
@@ -45,4 +45,4 @@ struct _RenContextData
     GLenum ixarray_type;
 };
 
-#endif /* REN__OPENGL__OPENGL_H_ */
+#endif /* _REN__OPENGL__OPENGL_H */

@@ -17,12 +17,20 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef REN__OPENGL__COLOR_H
-#define REN__OPENGL__COLOR_H
+#ifndef _REN__OPENGL__COLOR_H
+#define _REN__OPENGL__COLOR_H
 
 #include "opengl.h"
 
-struct _RenColorBackendData
+#define color_bd_key REN_IMPL_PRIV_MANGLE (color_bd_key)
+extern RenColorBackDataKey *color_bd_key;
+
+extern ren_size REN_IMPL_PRIV_MANGLE(color_bd_size);
+
+extern void
+REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color, RenColorBackData *back_data);
+
+struct _RenColorBackData
 {
     const GLfloat *color_data;
     GLfloat *converted;
@@ -35,7 +43,7 @@ get_color (RenColor *color, RenReindeer *r)
     if (color == NULL)
         return black;
     else
-        return ren_color_backend_data (color, r)->color_data;
+        return ren_color_back_data (color, color_bd_key)->color_data;
 }
 
-#endif /* REN__OPENGL__COLOR_H */
+#endif /* _REN__OPENGL__COLOR_H */

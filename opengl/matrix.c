@@ -17,9 +17,9 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "opengl.h"
+#include "matrix.h"
 
-struct _RenMatrixBackendData
+struct _RenMatrixBackData
 {
     union
     {
@@ -60,15 +60,15 @@ REN_IMPL_MANGLE(matrix_mode) (RenReindeer *r, RenMatrixMode mode)
 void
 REN_IMPL_MANGLE(matrix_set) (RenReindeer *r, RenMatrix *matrix)
 {
-    RenMatrixBackendData *backend_data = ren_matrix_backend_data (matrix, r);
-    backend_data->set (backend_data->m);
+    RenMatrixBackData *back_data = ren_matrix_back_data (matrix, matrix_bd_key);
+    back_data->set (back_data->m);
 }
 
 void
 REN_IMPL_MANGLE(matrix_mul) (RenReindeer *r, RenMatrix *matrix)
 {
-    RenMatrixBackendData *backend_data = ren_matrix_backend_data (matrix, r);
-    backend_data->mul (backend_data->m);
+    RenMatrixBackData *back_data = ren_matrix_back_data (matrix, matrix_bd_key);
+    back_data->mul (back_data->m);
 }
 
 void
@@ -97,42 +97,44 @@ REN_IMPL_MANGLE(viewport) (RenReindeer *r,
     glViewport (x, y, width, height);
 }
 
+RenMatrixBackDataKey *matrix_bd_key;
+
 ren_size
-REN_IMPL_MANGLE(matrix_backend_data_size) = sizeof (RenMatrixBackendData);
+REN_IMPL_PRIV_MANGLE(matrix_bd_size) = sizeof (RenMatrixBackData);
 
 void
-REN_IMPL_MANGLE(matrix_backend_data_init) (RenMatrix *matrix,
-    RenMatrixBackendData *backend_data)
+REN_IMPL_PRIV_MANGLE(matrix_bd_init) (RenMatrix *matrix,
+    RenMatrixBackData *back_data)
 {
     const void* data;
     RenType type;
     ren_bool transposed;
     ren_matrix_data (matrix, &data, NULL, NULL, &type, &transposed);
-    backend_data->m = data;
+    back_data->m = data;
     switch (type)
     {
         case REN_TYPE_SFLOAT:
             if (transposed)
             {
-                backend_data->float_set = glLoadTransposeMatrixf;
-                backend_data->float_mul = glMultTransposeMatrixf;
+                back_data->float_set = glLoadTransposeMatrixf;
+                back_data->float_mul = glMultTransposeMatrixf;
             }
             else
             {
-                backend_data->float_set = glLoadMatrixf;
-                backend_data->float_mul = glMultMatrixf;
+                back_data->float_set = glLoadMatrixf;
+                back_data->float_mul = glMultMatrixf;
             }
         return;
         case REN_TYPE_DFLOAT:
             if (transposed)
             {
-                backend_data->double_set = glLoadTransposeMatrixd;
-                backend_data->double_mul = glMultTransposeMatrixd;
+                back_data->double_set = glLoadTransposeMatrixd;
+                back_data->double_mul = glMultTransposeMatrixd;
             }
             else
             {
-                backend_data->double_set = glLoadMatrixd;
-                backend_data->double_mul = glMultMatrixd;
+                back_data->double_set = glLoadMatrixd;
+                back_data->double_mul = glMultMatrixd;
             }
         return;
     }

@@ -28,9 +28,9 @@ REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenCoordArray *vxarray)
 {
     if (vxarray == NULL)
     {
-        RenContextData *context_data = ren_context_data (r);
+        RenReindeerBackData *back_data = ren_reindeer_back_data (r);
         ren_coord_array_disable (r);
-        return coord_array_unbind (r, context_data->curr_coord_array);
+        return coord_array_unbind (r, back_data->curr_coord_array);
     }
 
     RenType type;
