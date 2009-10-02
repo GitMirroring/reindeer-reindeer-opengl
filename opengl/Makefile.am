@@ -5,7 +5,8 @@ renlib_LTLIBRARIES = libreindeer-opengl.la
 libreindeer_opengl_la_SOURCES = \
     opengl.c opengl.h conversion.h \
     color.c color.h \
-    buffer.c matrix.c \
+    matrix.c matrix.h \
+    buffer.c transform.c \
     coordarray.c colorarray.c normalarray.c \
     indexarray.c primitive.c \
     object.c \

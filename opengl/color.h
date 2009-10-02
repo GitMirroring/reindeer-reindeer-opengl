@@ -22,6 +22,12 @@
 
 #include "opengl.h"
 
+struct _RenColorBackData
+{
+    const GLfloat *color_data;
+    GLfloat *converted;
+};
+
 #define color_bd_key REN_IMPL_PRIV_MANGLE (color_bd_key)
 extern RenColorBackDataKey *color_bd_key;
 
@@ -29,12 +35,6 @@ extern ren_size REN_IMPL_PRIV_MANGLE(color_bd_size);
 
 extern void
 REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color, RenColorBackData *back_data);
-
-struct _RenColorBackData
-{
-    const GLfloat *color_data;
-    GLfloat *converted;
-};
 
 static inline const GLfloat*
 get_color (RenColor *color, RenReindeer *r)

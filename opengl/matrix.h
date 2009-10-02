@@ -22,6 +22,28 @@
 
 #include "opengl.h"
 
+struct _RenMatrixBackData
+{
+    union
+    {
+        void (* set) (const void *m);
+        void (* float_set) (const GLfloat *m);
+        void (* double_set) (const GLdouble *m);
+    };
+    union
+    {
+        void (* mul) (const void *m);
+        void (* float_mul) (const GLfloat *m);
+        void (* double_mul) (const GLdouble *m);
+    };
+    union
+    {
+        const void *m;
+        const GLfloat *float_m;
+        const GLdouble *double_m;
+    };
+};
+
 #define matrix_bd_key REN_IMPL_PRIV_MANGLE (matrix_bd_key)
 extern RenMatrixBackDataKey *matrix_bd_key;
 
