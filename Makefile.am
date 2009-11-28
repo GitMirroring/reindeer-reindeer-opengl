@@ -1,5 +1,21 @@
-SUBDIRS = libgnu opengl
+SUBDIRS = libgnu
 ACLOCAL_AMFLAGS = -I m4
+
+AM_CPPFLAGS = \
+    -I$(top_builddir) -I$(top_srcdir) \
+    $(REN_CFLAGS) $(GDKREN_CFLAGS)
+AM_LDFLAGS =
+
+include_HEADERS =
+noinst_LTLIBRARIES =
+
+EXTRA_LTLIBRARIES =
+
+renlibdir = $(libdir)/reindeer
+renlib_LTLIBRARIES =
+
+gdkrenlibdir = $(libdir)/gdkreindeer
+gdkrenlib_LTLIBRARIES =
 
 EXTRA_DIST = m4/gnulib-cache.m4
 
@@ -13,3 +29,42 @@ gen-ChangeLog:
 		mv $(distdir)/cl-t $(distdir)/ChangeLog; \
 	fi
 
+#
+# libreindeer-opengl
+#
+
+renlib_LTLIBRARIES += opengl/libreindeer-opengl.la
+
+opengl_libreindeer_opengl_la_SOURCES = \
+    opengl/opengl.c opengl/opengl.h opengl/conversion.h \
+    opengl/color.c opengl/color.h \
+    opengl/matrix.c opengl/matrix.h \
+    opengl/buffer.c opengl/transform.c \
+    opengl/coordarray.c opengl/colorarray.c opengl/normalarray.c \
+    opengl/indexarray.c opengl/primitive.c \
+    opengl/object.c \
+    opengl/light.c
+
+opengl_libreindeer_opengl_la_LIBADD = \
+    $(LTLIBOBJS) $(REN_LIBS)
+
+opengl_libreindeer_opengl_la_LDFLAGS = \
+    -module -version-info 0:0:0
+
+#
+# libgdkreindeer-x11-opengl
+#
+
+gdkrenlib_LTLIBRARIES += gdk/libgdkreindeer-x11-opengl.la
+
+gdk_libgdkreindeer_x11_opengl_la_SOURCES = \
+    gdk/x11/gdkren-opengl-x11.c gdk/x11/gdkren-opengl-x11.h \
+    gdk/x11/gdkrenconfig-opengl-x11.c gdk/x11/gdkrenconfig-opengl-x11.h \
+    gdk/x11/gdkrencontext-opengl-x11.c gdk/x11/gdkrencontext-opengl-x11.h \
+    gdk/x11/gdkrenwindow-opengl-x11.c gdk/x11/gdkrenwindow-opengl-x11.h
+
+gdk_libgdkreindeer_x11_opengl_la_LIBADD = \
+    $(LTLIBOBJS) $(GDKREN_LIBS)
+
+gdk_libgdkreindeer_x11_opengl_la_LDFLAGS = \
+    -module -version-info 0:0:0

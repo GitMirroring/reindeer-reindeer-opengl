@@ -4,7 +4,7 @@ AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_SRCDIR([config.h.in])
 AC_CONFIG_HEADER([config.h])
-AM_INIT_AUTOMAKE
+AM_INIT_AUTOMAKE([subdir-objects])
 LT_INIT
 
 # Checks for programs.
@@ -13,8 +13,7 @@ GNULIB_EARLY
 
 # Checks for libraries.
 PKG_CHECK_MODULES(REN, reindeer)
-AC_SUBST(REN_CFLAGS)
-AC_SUBST(REN_LIBS)
+PKG_CHECK_MODULES(GDKREN, gdkreindeer-0.0)
 
 # Checks for header files.
 
@@ -29,6 +28,5 @@ GNULIB_INIT
 AC_CONFIG_FILES([
     Makefile
     libgnu/Makefile
-    opengl/Makefile
 ])
 AC_OUTPUT
