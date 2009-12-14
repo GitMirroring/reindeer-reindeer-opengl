@@ -150,10 +150,10 @@ gdk_ren_context_opengl_x11_ren_begin (GdkRenContext *rencontext)
 {
     g_return_val_if_fail (GDK_REN_IS_CONTEXT_OPENGL_X11 (rencontext), NULL);
     GdkRenContextOpenglX11 *context = GDK_REN_CONTEXT_OPENGL_X11 (rencontext);
-    
+
     GdkDisplay *display = gdk_screen_get_display (rencontext->config->screen);
     Display *xdisplay = gdk_x11_display_get_xdisplay (display);
-    
+
 #if 0
     GLXDrawable xdraw = GDK_REN_WINDOW_OPENGL_X11 (rencontext->draw)->glxwindow;
     GLXDrawable xread = GDK_REN_WINDOW_OPENGL_X11 (rencontext->read)->glxwindow;
@@ -177,6 +177,8 @@ gdk_ren_context_opengl_x11_ren_end (GdkRenContext *rencontext)
 
 #if 0
     glXMakeContextCurrent (xdisplay, None, None, NULL);
+#else
+    glXMakeCurrent (xdisplay, None, NULL);
 #endif
 }
 
