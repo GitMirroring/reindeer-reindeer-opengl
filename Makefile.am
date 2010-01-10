@@ -11,10 +11,10 @@ noinst_LTLIBRARIES =
 
 EXTRA_LTLIBRARIES =
 
-renlibdir = $(libdir)/reindeer
+renlibdir = $(libdir)/reindeer-0.0
 renlib_LTLIBRARIES =
 
-gdkrenlibdir = $(libdir)/gdkreindeer
+gdkrenlibdir = $(libdir)/gdkreindeer-0.0
 gdkrenlib_LTLIBRARIES =
 
 EXTRA_DIST = m4/gnulib-cache.m4

@@ -12,7 +12,7 @@ AC_PROG_CC
 GNULIB_EARLY
 
 # Checks for libraries.
-PKG_CHECK_MODULES(REN, reindeer)
+PKG_CHECK_MODULES(REN, reindeer-0.0)
 PKG_CHECK_MODULES(GDKREN, gdkreindeer-0.0)
 
 # Checks for header files.
