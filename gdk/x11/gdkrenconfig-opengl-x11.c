@@ -26,8 +26,12 @@
 static void
 gdk_ren_config_opengl_x11_finalize (GObject *gobject);
 
+#ifdef GLX_VERSION_1_3
 static gboolean
 fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *attr);
+#endif
+static gboolean
+visual_to_attr (Display *xdisplay, XVisualInfo *visual, GdkRenConfigAttr *attr);
 static GArray*
 attr_to_glxattr (const GdkRenConfigAttr *attr);
 
@@ -86,62 +90,109 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
     Display *xdisplay = GDK_SCREEN_XDISPLAY (screen);
     int xscreen = gdk_x11_screen_get_screen_number (screen);
 
-    int num_configs;
-    #if 0
-    GLXFBConfig *fbconfigs = glXChooseFBConfig (xdisplay, xscreen,
-        (int *) (attrib_list->data), &num_configs);
-    #else
-    GLXFBConfig *fbconfigs = glXGetFBConfigs (xdisplay, xscreen, &num_configs);
-    #endif
-    if (num_configs == 0)
-        goto FAIL;
-
-    int i;
-    GLXFBConfig best_fbconfig = 0;
-    GdkRenConfigAttr *best = NULL;
-    GdkRenConfigAttr *current = g_new (GdkRenConfigAttr, 1);
-    for (i = 0; i < num_configs; ++i)
+    #ifdef GLX_VERSION_1_3
+    gint major, minor;
+    if (!gdk_ren_opengl_x11_glx_query_version (gdk_screen_get_display (screen), &major, &minor))
+        return NULL;
+    if (major == 1 && minor >= 3)
     {
-        GLXFBConfig fbconfig = fbconfigs[i];
-        if (!fbconfig_to_attr (xdisplay, fbconfig, current))
-            continue;
-        if (gdk_ren_config_attr_match (current, attr))
+        int num_configs;
+        GLXFBConfig *fbconfigs = glXGetFBConfigs (xdisplay, xscreen, &num_configs);
+        if (num_configs == 0)
+            return NULL;
+
+        int i;
+        GLXFBConfig best_fbconfig = 0;
+        GdkRenConfigAttr *best = NULL;
+        GdkRenConfigAttr *current = g_new (GdkRenConfigAttr, 1);
+        for (i = 0; i < num_configs; ++i)
         {
-            if (best == NULL || compare (best, current))
+            GLXFBConfig fbconfig = fbconfigs[i];
+            if (!fbconfig_to_attr (xdisplay, fbconfig, current))
+                continue;
+            if (gdk_ren_config_attr_match (current, attr))
             {
-                GdkRenConfigAttr *prevbest = best;
-                best = current;
-                best_fbconfig = fbconfig;
-                current = (prevbest ? prevbest : g_new (GdkRenConfigAttr, 1));
+                if (best == NULL || compare (best, current))
+                {
+                    GdkRenConfigAttr *prevbest = best;
+                    best = current;
+                    best_fbconfig = fbconfig;
+                    current = (prevbest ? prevbest : g_new (GdkRenConfigAttr, 1));
+                }
             }
         }
+        g_free (current);
+        XFree (fbconfigs);
+
+        if (best == NULL)
+            return NULL;
+
+        GdkRenConfigOpenglX11 *config =
+            g_object_new (GDK_REN_TYPE_CONFIG_OPENGL_X11, NULL);
+        GdkRenConfig *renconfig = GDK_REN_CONFIG (config);
+        config->uses_fbconfig = TRUE;
+        config->fbconfig = best_fbconfig;
+        renconfig->attributes = best;
+        renconfig->backend = backend;
+        renconfig->screen = screen;
+
+        return renconfig;
     }
-    g_free (current);
-    XFree (fbconfigs);
+    else
+    #endif
+    {
+        int num_visuals;
+        XVisualInfo *visuals;
+        {
+        XVisualInfo template;
+        template.screen = xscreen;
+        visuals = XGetVisualInfo (xdisplay, VisualScreenMask, &template, &num_visuals);
+        }
+        if (num_visuals == 0)
+            return NULL;
 
-    if (best == NULL)
-        return NULL;
+        int i;
+        XVisualInfo best_visual = {0};
+        GdkRenConfigAttr *best = NULL;
+        GdkRenConfigAttr *current = g_new (GdkRenConfigAttr, 1);
+        for (i = 0; i < num_visuals; ++i)
+        {
+            XVisualInfo visual = visuals[i];
+            if (!visual_to_attr (xdisplay, &visual, current))
+                continue;
+            if (gdk_ren_config_attr_match (current, attr))
+            {
+                if (best == NULL || compare (best, current))
+                {
+                    GdkRenConfigAttr *prevbest = best;
+                    best = current;
+                    best_visual = visual;
+                    current = (prevbest ? prevbest : g_new (GdkRenConfigAttr, 1));
+                }
+            }
+        }
+        g_free (current);
+        XFree (visuals);
 
-    GdkRenConfigOpenglX11 *config =
-        g_object_new (GDK_REN_TYPE_CONFIG_OPENGL_X11, NULL);
-    GdkRenConfig *renconfig = GDK_REN_CONFIG (config);
-    config->fbconfig = best_fbconfig;
-    renconfig->attributes = best;
-    renconfig->backend = backend;
-    renconfig->screen = screen;
+        if (best == NULL)
+            return NULL;
 
-#if 0
-    gboolean db;
-    glXGetFBConfigAttrib (xdisplay, config->fbconfig, GLX_DOUBLEBUFFER, &db);
-    g_message ("Doublebuffered: %s", (db != False) ? "true" : "false");
-#endif
+        GdkRenConfigOpenglX11 *config =
+            g_object_new (GDK_REN_TYPE_CONFIG_OPENGL_X11, NULL);
+        GdkRenConfig *renconfig = GDK_REN_CONFIG (config);
+        #ifdef GLX_VERSION_1_3
+        config->uses_fbconfig = FALSE;
+        #endif
+        config->visual = best_visual;
+        renconfig->attributes = best;
+        renconfig->backend = backend;
+        renconfig->screen = screen;
 
-    return renconfig;
-
-    FAIL:
-    return NULL;
+        return renconfig;
+    }
 }
 
+#ifdef GLX_VERSION_1_3
 static gboolean
 fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *attr)
 {
@@ -231,7 +282,7 @@ fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *att
             return FALSE;
         break;
     }
-    GET_ATTRIB_OR_FAIL (GLX_LEVEL, &attr->level);
+    GET_ATTRIB_INT (GLX_LEVEL, level);
     GET_ATTRIB_INT (GLX_RED_SIZE, red_bits);
     GET_ATTRIB_INT (GLX_GREEN_SIZE, green_bits);
     GET_ATTRIB_INT (GLX_BLUE_SIZE, blue_bits);
@@ -251,11 +302,9 @@ fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *att
     GET_ATTRIB_BOOL (GLX_DOUBLEBUFFER, double_buffer);
     GET_ATTRIB_BOOL (GLX_STEREO, stereo_buffer);
     GET_ATTRIB_INT (GLX_AUX_BUFFERS, aux_buffers);
-    /* Sample buffers are only in GLX 1.4 (TODO: or with GLX_ARB_multisample) */
-    if (glXGetFBConfigAttrib (xdisplay, fbconfig, GLX_SAMPLES, &value) == Success)
-        attr->sample_buffers = value;
-    if (glXGetFBConfigAttrib (xdisplay, fbconfig, GLX_SAMPLE_BUFFERS, &value) == Success)
-        attr->samples = value;
+    /* TODO: Sample buffers are only in GLX 1.4 (or with GLX_ARB_multisample) */
+    attr->sample_buffers = 0;
+    attr->samples = 0;
     GET_ATTRIB_OR_FAIL (GLX_TRANSPARENT_TYPE, &value);
     switch (value)
     {
@@ -277,6 +326,109 @@ fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *att
     GET_ATTRIB_INT (GLX_TRANSPARENT_RED_VALUE, transparent_red_value);
     GET_ATTRIB_INT (GLX_TRANSPARENT_GREEN_VALUE, transparent_green_value);
     GET_ATTRIB_INT (GLX_TRANSPARENT_BLUE_VALUE, transparent_blue_value);
+
+    #undef GET_ATTRIB_BOOL
+    #undef GET_ATTRIB_INT
+    #undef GET_ATTRIB_OR_FAIL
+
+    return TRUE;
+}
+#endif
+
+static gboolean
+visual_to_attr (Display *xdisplay, XVisualInfo *visual, GdkRenConfigAttr *attr)
+{
+    int value;
+#if 0
+    #ifdef GLX_VERSION_1_3
+    if (glXGetConfig (xdisplay, visual, GLX_FBCONFIG_ID, &value) == Success)
+    {
+        if (value != -1)
+        {
+            GLXFBConfig fbconfig = (GLXFBConfig) value;
+            return fbconfig_to_attr (xdisplay, fbconfig, attr);
+        }
+    }
+    #endif
+#endif
+
+    #define GET_ATTRIB_OR_FAIL(attribute, place)\
+        G_STMT_START {\
+        if (glXGetConfig (xdisplay, visual, (attribute), (place)) != Success)\
+        {\
+            g_debug ("GdkRenConfigOpenglX11: glXGetConfig failed for %s", G_STRINGIFY (attribute));\
+            return FALSE;\
+        }\
+        } G_STMT_END
+    #define GET_ATTRIB_INT(attribute, field)\
+        G_STMT_START {\
+            GET_ATTRIB_OR_FAIL ((attribute), &value);\
+            attr->field = value;\
+        } G_STMT_END
+    #define GET_ATTRIB_BOOL(attribute, field)\
+        G_STMT_START {\
+            GET_ATTRIB_OR_FAIL ((attribute), &value);\
+            attr->field = (value != False) ? TRUE : FALSE;\
+        } G_STMT_END
+
+    GET_ATTRIB_OR_FAIL (GLX_USE_GL, &value);
+    if (value != True)
+        return FALSE;
+
+    attr->caveat = GDK_REN_CONFIG_CAVEAT_NONE;
+    GET_ATTRIB_OR_FAIL (GLX_RGBA, &value);
+    attr->render_type = (value == True) ? GDK_REN_RENDER_TYPE_RGBA : GDK_REN_RENDER_TYPE_INDEX;
+    attr->drawable_type = GDK_REN_DRAWABLE_TYPE_WINDOW | GDK_REN_DRAWABLE_TYPE_PIXMAP;
+    switch (visual->class)
+    {
+        case TrueColor:
+            attr->visual_type = GDK_REN_VISUAL_TYPE_TRUE_COLOR;
+        break;
+        case DirectColor:
+            attr->visual_type = GDK_REN_VISUAL_TYPE_DIRECT_COLOR;
+        break;
+        case PseudoColor:
+            attr->visual_type = GDK_REN_VISUAL_TYPE_PSEUDO_COLOR;
+        break;
+        case StaticColor:
+            attr->visual_type = GDK_REN_VISUAL_TYPE_STATIC_COLOR;
+        break;
+        case GrayScale:
+            attr->visual_type = GDK_REN_VISUAL_TYPE_GRAYSCALE;
+        break;
+        case StaticGray:
+            attr->visual_type = GDK_REN_VISUAL_TYPE_STATIC_GRAY;
+        break;
+        default:
+            g_debug ("GdkRenConfigOpenglX11: Unknown VisualInfo class: %d", visual->class);
+            return FALSE;
+        break;
+    }
+    GET_ATTRIB_INT (GLX_LEVEL, level);
+    GET_ATTRIB_INT (GLX_RED_SIZE, red_bits);
+    GET_ATTRIB_INT (GLX_GREEN_SIZE, green_bits);
+    GET_ATTRIB_INT (GLX_BLUE_SIZE, blue_bits);
+    GET_ATTRIB_INT (GLX_ALPHA_SIZE, alpha_bits);
+    attr->alpha_red_bits = 0;
+    attr->alpha_green_bits = 0;
+    attr->alpha_blue_bits = 0;
+    GET_ATTRIB_INT (GLX_DEPTH_SIZE, depth_bits);
+    GET_ATTRIB_INT (GLX_STENCIL_SIZE, stencil_bits);
+    GET_ATTRIB_INT (GLX_ACCUM_RED_SIZE, accum_red_bits);
+    GET_ATTRIB_INT (GLX_ACCUM_GREEN_SIZE, accum_green_bits);
+    GET_ATTRIB_INT (GLX_ACCUM_BLUE_SIZE, accum_blue_bits);
+    GET_ATTRIB_INT (GLX_ACCUM_ALPHA_SIZE, accum_alpha_bits);
+    GET_ATTRIB_BOOL (GLX_DOUBLEBUFFER, double_buffer);
+    GET_ATTRIB_BOOL (GLX_STEREO, stereo_buffer);
+    GET_ATTRIB_INT (GLX_AUX_BUFFERS, aux_buffers);
+    /* TODO: Sample buffers are only in GLX 1.4 (or with GLX_ARB_multisample) */
+    attr->sample_buffers = 0;
+    attr->samples = 0;
+    attr->transparent_type = GDK_REN_TRANSPARENT_TYPE_ALPHA;
+    attr->transparent_index_value = 0;
+    attr->transparent_red_value = 0;
+    attr->transparent_green_value = 0;
+    attr->transparent_blue_value = 0;
 
     #undef GET_ATTRIB_BOOL
     #undef GET_ATTRIB_INT

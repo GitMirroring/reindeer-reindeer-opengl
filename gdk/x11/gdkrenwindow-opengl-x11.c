@@ -63,19 +63,13 @@ gdk_ren_window_opengl_x11_make (GdkRenConfig *renconfig, GdkWindow *gdkwindow)
     if (xdisplay != GDK_DRAWABLE_XDISPLAY (GDK_DRAWABLE (gdkwindow)))
         return NULL;
 
-    gint major, minor;
-    if (!gdk_ren_opengl_x11_glx_query_version (display, &major, &minor))
-        return NULL;
-    if (major != 1)
-        return NULL;
-
     Window xwindow = GDK_WINDOW_XWINDOW (gdkwindow);
-    GLXFBConfig fbconfig = config->fbconfig;
-
     GLXWindow glxwindow;
-    if (minor >= 3)
-        glxwindow = glXCreateWindow (xdisplay, fbconfig, xwindow, NULL);
+    #ifdef GLX_VERSION_1_3
+    if (config->uses_fbconfig)
+        glxwindow = glXCreateWindow (xdisplay, config->fbconfig, xwindow, NULL);
     else
+    #endif
         glxwindow = xwindow;
     
     if (glxwindow == None)

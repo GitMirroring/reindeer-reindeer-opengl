@@ -46,8 +46,17 @@ typedef struct _GdkRenConfigOpenglX11Class GdkRenConfigOpenglX11Class;
 struct _GdkRenConfigOpenglX11
 {
     GdkRenConfig parent;
-    
-    GLXFBConfig fbconfig;
+
+    #ifdef GLX_VERSION_1_3
+    gboolean uses_fbconfig;
+    #endif
+    union
+    {
+        #ifdef GLX_VERSION_1_3
+        GLXFBConfig fbconfig;
+        #endif
+        XVisualInfo visual;
+    };
 };
 
 struct _GdkRenConfigOpenglX11Class

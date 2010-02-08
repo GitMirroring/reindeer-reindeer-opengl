@@ -46,9 +46,18 @@ gdk_ren_opengl_x11_glx_query_version (GdkDisplay *display, gint *major, gint *mi
 gboolean
 gdk_ren_opengl_x11_glx_has_extension (GdkScreen *screen, gchar *query)
 {
-    const char *glx_extensions = glXQueryExtensionsString (
-        GDK_SCREEN_XDISPLAY (screen), GDK_SCREEN_XNUMBER (screen));
-    const size_t len = strlen(query);
-    const char *ptr = strstr (glx_extensions, query);
-    return ((ptr != NULL) && ((ptr[len] == ' ') || (ptr[len] == '\0')));
+    #ifdef GLX_VERSION_1_1
+    gint major, minor;
+    if (!gdk_ren_opengl_x11_glx_query_version (gdk_screen_get_display (screen), &major, &minor))
+        return FALSE;
+    if (major == 1 && minor >= 1)
+    {
+        const char *glx_extensions = glXQueryExtensionsString (
+            GDK_SCREEN_XDISPLAY (screen), GDK_SCREEN_XNUMBER (screen));
+        const size_t len = strlen(query);
+        const char *ptr = strstr (glx_extensions, query);
+        return ((ptr != NULL) && ((ptr[len] == ' ') || (ptr[len] == '\0')));
+    }
+    #endif
+    return FALSE;
 }

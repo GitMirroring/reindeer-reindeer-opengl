@@ -107,8 +107,19 @@ gdk_ren_context_opengl_x11_make (GdkRenConfig *renconfig,
     else
         goto FAIL;
 
-    GLXContext glxcontext = glXCreateNewContext (
-        xdisplay, config->fbconfig, glx_render_type, glxshare, True);
+    GLXContext glxcontext;
+    #ifdef GLX_VERSION_1_3
+    if (config->uses_fbconfig)
+    {
+        glxcontext = glXCreateNewContext (xdisplay,
+            config->fbconfig, glx_render_type, glxshare, True);
+    }
+    else
+    #endif
+    {
+        glxcontext = glXCreateContext (xdisplay,
+            &(config->visual), glxshare, True);
+    }
     if (glxcontext == NULL)
         goto FAIL;
 
@@ -153,17 +164,24 @@ gdk_ren_context_opengl_x11_ren_begin (GdkRenContext *rencontext)
 
     GdkDisplay *display = gdk_screen_get_display (rencontext->config->screen);
     Display *xdisplay = gdk_x11_display_get_xdisplay (display);
+    GdkRenConfigOpenglX11 *config = (GdkRenConfigOpenglX11 *) rencontext->config;
 
-#if 0
-    GLXDrawable xdraw = GDK_REN_WINDOW_OPENGL_X11 (rencontext->draw)->glxwindow;
-    GLXDrawable xread = GDK_REN_WINDOW_OPENGL_X11 (rencontext->read)->glxwindow;
-    
-    glXMakeContextCurrent (xdisplay, xdraw, xread, context->glxcontext);
-    /* This gives a BadDrawable error for some reason...  */
-#else
-    Window xwindow = GDK_WINDOW_XWINDOW (GDK_REN_WINDOW (rencontext->draw)->window);
-    glXMakeCurrent (xdisplay, xwindow, context->glxcontext);
-#endif
+    #if GLX_VERSION_1_3
+    if (config->uses_fbconfig)
+    {
+        GLXDrawable xdraw = GDK_REN_WINDOW_OPENGL_X11 (rencontext->draw)->glxwindow;
+        GLXDrawable xread = GDK_REN_WINDOW_OPENGL_X11 (rencontext->read)->glxwindow;
+
+        if (glXMakeContextCurrent (xdisplay, xdraw, xread, context->glxcontext) == False)
+            return NULL;
+    }
+    else
+    #endif
+    {
+        Window xwindow = GDK_WINDOW_XWINDOW (GDK_REN_WINDOW (rencontext->draw)->window);
+        if (glXMakeCurrent (xdisplay, xwindow, context->glxcontext) == False)
+            return NULL;
+    }
 
     return rencontext->r;
 }
@@ -172,14 +190,17 @@ gdk_ren_context_opengl_x11_ren_end (GdkRenContext *rencontext)
 {
     g_return_if_fail (GDK_REN_IS_CONTEXT_OPENGL_X11 (rencontext));
 
-    GdkDisplay *display = gdk_screen_get_display (rencontext->config->screen);
+    GdkRenConfig *renconfig = rencontext->config;
+    GdkRenConfigOpenglX11 *config = (GdkRenConfigOpenglX11 *) renconfig;
+    GdkDisplay *display = gdk_screen_get_display (renconfig->screen);
     Display *xdisplay = gdk_x11_display_get_xdisplay (display);
 
-#if 0
-    glXMakeContextCurrent (xdisplay, None, None, NULL);
-#else
-    glXMakeCurrent (xdisplay, None, NULL);
-#endif
+    #if GLX_VERSION_1_3
+    if (config->uses_fbconfig)
+        glXMakeContextCurrent (xdisplay, None, None, NULL);
+    else
+    #endif
+        glXMakeCurrent (xdisplay, None, NULL);
 }
 
 static gint
