@@ -27,6 +27,8 @@ static void
 gdk_ren_window_opengl_x11_swap_buffers (GdkRenDrawable *drawable);
 
 G_DEFINE_DYNAMIC_TYPE (GdkRenWindowOpenglX11, gdk_ren_window_opengl_x11, GDK_REN_TYPE_WINDOW)
+static void
+gdk_ren_window_opengl_x11_finalize (GObject *gobject);
 
 void
 gdk_ren_window_opengl_x11_type_register (GTypeModule *type_module)
@@ -40,8 +42,23 @@ gdk_ren_window_opengl_x11_init (GdkRenWindowOpenglX11 *self)
 }
 
 static void
+gdk_ren_window_opengl_x11_finalize (GObject *gobject)
+{
+    GdkRenWindowOpenglX11 *window = (GdkRenWindowOpenglX11 *) gobject;
+    #ifdef GLX_VERSION_1_3
+    GdkRenWindow* renwindow = (GdkRenWindow *) gobject;
+    GdkRenConfigOpenglX11 *config = (GdkRenConfigOpenglX11 *) renwindow->config;
+    if (config->uses_fbconfig)
+        glXDestroyWindow (window->xdisplay, window->glxwindow);
+    #endif
+    G_OBJECT_CLASS (gdk_ren_window_opengl_x11_parent_class)->finalize (gobject);
+}
+
+static void
 gdk_ren_window_opengl_x11_class_init (GdkRenWindowOpenglX11Class *klass)
 {
+    GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+    gobject_class->finalize = gdk_ren_window_opengl_x11_finalize;
     GdkRenDrawableClass *gdk_ren_drawable_class = GDK_REN_DRAWABLE_CLASS (klass);
     gdk_ren_drawable_class->swap_buffers = gdk_ren_window_opengl_x11_swap_buffers;
 }
@@ -81,8 +98,8 @@ gdk_ren_window_opengl_x11_make (GdkRenConfig *renconfig, GdkWindow *gdkwindow)
     window->xwindow = xwindow;
     window->xdisplay = xdisplay;
     GdkRenWindow *renwindow = GDK_REN_WINDOW (window);
-    renwindow->config = renconfig;
-    renwindow->window = gdkwindow;
+    renwindow->config = g_object_ref (renconfig);
+    renwindow->window = g_object_ref (gdkwindow);
     
     return renwindow;
 }

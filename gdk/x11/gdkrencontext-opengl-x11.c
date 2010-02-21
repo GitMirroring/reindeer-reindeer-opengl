@@ -50,6 +50,8 @@ gdk_ren_context_opengl_x11_set_swap_interval_mesa (GdkRenContextOpenglX11 *conte
 #endif
 
 G_DEFINE_DYNAMIC_TYPE (GdkRenContextOpenglX11, gdk_ren_context_opengl_x11, GDK_REN_TYPE_CONTEXT)
+static void
+gdk_ren_context_opengl_x11_finalize (GObject *gobject);
 
 void
 gdk_ren_context_opengl_x11_type_register (GTypeModule *type_module)
@@ -63,8 +65,20 @@ gdk_ren_context_opengl_x11_init (GdkRenContextOpenglX11 *self)
 }
 
 static void
+gdk_ren_context_opengl_x11_finalize (GObject *gobject)
+{
+    GdkRenContext* rencontext = (GdkRenContext *) gobject;
+    GdkRenContextOpenglX11 *context = (GdkRenContextOpenglX11 *) gobject;
+    Display *xdisplay = GDK_SCREEN_XDISPLAY (rencontext->config->screen);
+    glXDestroyContext (xdisplay, context->glxcontext);
+    G_OBJECT_CLASS (gdk_ren_context_opengl_x11_parent_class)->finalize (gobject);    
+}
+
+static void
 gdk_ren_context_opengl_x11_class_init (GdkRenContextOpenglX11Class *klass)
 {
+    GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+    gobject_class->finalize = gdk_ren_context_opengl_x11_finalize;
     GdkRenContextClass *rencontext_class = GDK_REN_CONTEXT_CLASS (klass);
     rencontext_class->set_draw = gdk_ren_context_opengl_x11_set_draw;
     rencontext_class->set_read = gdk_ren_context_opengl_x11_set_read;
@@ -129,11 +143,11 @@ gdk_ren_context_opengl_x11_make (GdkRenConfig *renconfig,
     context->swap_control = *gdk_ren_context_opengl_x11_get_swap_control (screen);
 
     GdkRenContext *rencontext = GDK_REN_CONTEXT (context);
-    rencontext->config = renconfig;
-    rencontext->share = share;
+    rencontext->config = g_object_ref (renconfig);
+    rencontext->share = (share != NULL) ? g_object_ref (share) : NULL;
     rencontext->render_type = render_type;
-    rencontext->draw = draw;
-    rencontext->read = read;
+    rencontext->draw = (draw != NULL) ? g_object_ref (draw) : NULL;
+    rencontext->read = (read != NULL) ? g_object_ref (read) : NULL;
 
     return rencontext;
 
@@ -146,14 +160,18 @@ gdk_ren_context_opengl_x11_set_draw (GdkRenContext *rencontext, GdkRenDrawable *
 {
     g_return_if_fail (GDK_REN_IS_CONTEXT_OPENGL_X11 (rencontext));
     g_return_if_fail (GDK_REN_IS_WINDOW_OPENGL_X11 (draw));
-    rencontext->draw = draw;
+    if (rencontext->draw != NULL)
+        g_object_unref (rencontext->draw);
+    rencontext->draw = (draw != NULL) ? g_object_ref (draw) : NULL;
 }
 static void
 gdk_ren_context_opengl_x11_set_read (GdkRenContext *rencontext, GdkRenDrawable *read)
 {
     g_return_if_fail (GDK_REN_IS_CONTEXT_OPENGL_X11 (rencontext));
     g_return_if_fail (GDK_REN_IS_WINDOW_OPENGL_X11 (read));
-    rencontext->read = read;
+    if (rencontext->read != NULL)
+        g_object_unref (rencontext->read);
+    rencontext->read = (read != NULL) ? g_object_ref (read) : NULL;
 }
 
 static RenReindeer*

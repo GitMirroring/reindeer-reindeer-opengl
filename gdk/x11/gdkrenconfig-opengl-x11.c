@@ -23,9 +23,6 @@
 #include <gdk/gdk.h>
 #include <gdk/gdkx.h>
 
-static void
-gdk_ren_config_opengl_x11_finalize (GObject *gobject);
-
 #ifdef GLX_VERSION_1_3
 static gboolean
 fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *attr);
@@ -51,24 +48,11 @@ gdk_ren_config_opengl_x11_init (GdkRenConfigOpenglX11 *self)
 static void
 gdk_ren_config_opengl_x11_class_init (GdkRenConfigOpenglX11Class *klass)
 {
-    GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-
-    gobject_class->finalize = gdk_ren_config_opengl_x11_finalize;
 }
 
 static void
 gdk_ren_config_opengl_x11_class_finalize (GdkRenConfigOpenglX11Class *klass)
 {
-}
-
-static void
-gdk_ren_config_opengl_x11_finalize (GObject *gobject)
-{
-    GdkRenConfig *self = GDK_REN_CONFIG (gobject);
-    
-    g_free ((GdkRenConfigAttr *) self->attributes);
-    
-    G_OBJECT_CLASS (gdk_ren_config_opengl_x11_parent_class)->finalize (gobject);
 }
 
 GdkRenConfig*
@@ -134,7 +118,7 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
         config->fbconfig = best_fbconfig;
         renconfig->attributes = best;
         renconfig->backend = backend;
-        renconfig->screen = screen;
+        renconfig->screen = g_object_ref (screen);
 
         return renconfig;
     }
@@ -186,7 +170,7 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
         config->visual = best_visual;
         renconfig->attributes = best;
         renconfig->backend = backend;
-        renconfig->screen = screen;
+        renconfig->screen = g_object_ref (screen);
 
         return renconfig;
     }
