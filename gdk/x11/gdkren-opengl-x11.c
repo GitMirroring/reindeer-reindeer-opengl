@@ -39,7 +39,13 @@ gboolean
 gdk_ren_opengl_x11_glx_query_version (GdkDisplay *display, gint *major, gint *minor)
 {
     Bool res;
-    res = glXQueryVersion (GDK_DISPLAY_XDISPLAY (display), major, minor);
+    int tmp_major, tmp_minor;
+    res = glXQueryVersion (GDK_DISPLAY_XDISPLAY (display), &tmp_major, &tmp_minor);
+    *major = tmp_major;
+    if (tmp_major == 1 && g_getenv ("GDK_REN__OPENGL__FORCE_GLX_1_2") != NULL)
+        *minor = MIN (tmp_minor, 2);
+    else
+        *minor = tmp_minor;
     return (res != False);
 }
 
