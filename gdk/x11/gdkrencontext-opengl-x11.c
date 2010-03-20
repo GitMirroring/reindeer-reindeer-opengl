@@ -24,6 +24,8 @@
 
 #include <gdk/gdk.h>
 #include <gdk/gdkx.h>
+#include <gdk/gdkren.h>
+#include <ren/ren.h>
 
 static void
 gdk_ren_context_opengl_x11_set_draw (GdkRenContext *context, GdkRenDrawable *draw);
@@ -96,7 +98,7 @@ gdk_ren_context_opengl_x11_class_finalize (GdkRenContextOpenglX11Class *klass)
 GdkRenContext*
 gdk_ren_context_opengl_x11_make (GdkRenConfig *renconfig,
     GdkRenContext *share, GdkRenRenderType render_type,
-    GdkRenDrawable *draw, GdkRenDrawable *read)
+    GdkRenDrawable *draw, GdkRenDrawable *read, GError **error)
 {
     g_return_val_if_fail (draw == NULL || GDK_REN_IS_WINDOW_OPENGL_X11 (draw), NULL);
     g_return_val_if_fail (read == NULL || GDK_REN_IS_WINDOW_OPENGL_X11 (read), NULL);
@@ -119,7 +121,11 @@ gdk_ren_context_opengl_x11_make (GdkRenConfig *renconfig,
     else if (render_type & GDK_REN_RENDER_TYPE_INDEX)
         glx_render_type = GLX_COLOR_INDEX_TYPE;
     else
+    {
+        g_set_error_literal (error, GDK_REN_ERROR,
+            GDK_REN_ERROR_RENDER_TYPE_UNSUPPORTED, NULL);
         goto FAIL;
+    }
 
     GLXContext glxcontext;
     #ifdef GLX_VERSION_1_3
@@ -135,7 +141,23 @@ gdk_ren_context_opengl_x11_make (GdkRenConfig *renconfig,
             &(config->visual), glxshare, True);
     }
     if (glxcontext == NULL)
+    {
+        g_set_error_literal (error, GDK_REN_ERROR, GDK_REN_ERROR_FAILED,
+            "Failed to create GLXContext");
         goto FAIL;
+    }
+
+    RenBackend *renbackend = gdk_ren_backend_get_ren_backend (backend);
+    RenError *rerror = NULL;
+    RenReindeer *r = ren_reindeer_new (renbackend, &rerror);
+    if (r == NULL)
+    {
+        glXDestroyContext (xdisplay, glxcontext);
+        g_set_error_literal (error, GDK_REN_ERROR,
+            GDK_REN_ERROR_FAILED, rerror->message);
+        ren_error_free (rerror);
+        goto FAIL;
+    }
 
     GdkRenContextOpenglX11 *context =
         g_object_new (GDK_REN_TYPE_CONTEXT_OPENGL_X11, NULL);
@@ -148,6 +170,7 @@ gdk_ren_context_opengl_x11_make (GdkRenConfig *renconfig,
     rencontext->render_type = render_type;
     rencontext->draw = (draw != NULL) ? g_object_ref (draw) : NULL;
     rencontext->read = (read != NULL) ? g_object_ref (read) : NULL;
+    rencontext->r = r;
 
     return rencontext;
 

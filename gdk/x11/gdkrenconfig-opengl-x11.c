@@ -57,7 +57,8 @@ gdk_ren_config_opengl_x11_class_finalize (GdkRenConfigOpenglX11Class *klass)
 
 GdkRenConfig*
 gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
-    const GdkRenConfigAttr *attr, GdkRenConfigAttrCompareFunc compare)
+    const GdkRenConfigAttr *attr, GdkRenConfigAttrCompareFunc compare,
+    GError **error)
 {
     if (screen == NULL)
         screen = gdk_screen_get_default ();
@@ -69,7 +70,11 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
         compare = gdk_ren_config_attr_compare_default;
 
     if (!gdk_ren_opengl_x11_glx_is_supported (gdk_screen_get_display (screen)))
+    {
+        g_set_error_literal (error, GDK_REN_ERROR, GDK_REN_ERROR_FAILED,
+            "The OpenGL extension to the X Window System is not present");
         return NULL;
+    }
 
     Display *xdisplay = GDK_SCREEN_XDISPLAY (screen);
     int xscreen = gdk_x11_screen_get_screen_number (screen);
@@ -77,13 +82,21 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
     #ifdef GLX_VERSION_1_3
     gint major, minor;
     if (!gdk_ren_opengl_x11_glx_query_version (gdk_screen_get_display (screen), &major, &minor))
+    {
+        g_set_error_literal (error, GDK_REN_ERROR, GDK_REN_ERROR_FAILED,
+            "Could not query the GLX version");
         return NULL;
+    }
     if (major == 1 && minor >= 3)
     {
         int num_configs;
         GLXFBConfig *fbconfigs = glXGetFBConfigs (xdisplay, xscreen, &num_configs);
         if (num_configs == 0)
+        {
+            g_set_error_literal (error, GDK_REN_ERROR, GDK_REN_ERROR_FAILED,
+                "There are no GLXFBConfigs available");
             return NULL;
+        }
 
         int i;
         GLXFBConfig best_fbconfig = 0;
@@ -109,7 +122,11 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
         XFree (fbconfigs);
 
         if (best == NULL)
+        {
+            g_set_error_literal (error, GDK_REN_ERROR,
+                GDK_REN_ERROR_NO_CONFIG_MATCH, NULL);
             return NULL;
+        }
 
         GdkRenConfigOpenglX11 *config =
             g_object_new (GDK_REN_TYPE_CONFIG_OPENGL_X11, NULL);
@@ -133,7 +150,11 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
         visuals = XGetVisualInfo (xdisplay, VisualScreenMask, &template, &num_visuals);
         }
         if (num_visuals == 0)
+        {
+            g_set_error_literal (error, GDK_REN_ERROR, GDK_REN_ERROR_FAILED,
+                "There are no XVisualInfos available");
             return NULL;
+        }
 
         int i;
         XVisualInfo best_visual = {0};
@@ -159,7 +180,11 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
         XFree (visuals);
 
         if (best == NULL)
+        {
+            g_set_error_literal (error, GDK_REN_ERROR,
+                GDK_REN_ERROR_NO_CONFIG_MATCH, NULL);
             return NULL;
+        }
 
         GdkRenConfigOpenglX11 *config =
             g_object_new (GDK_REN_TYPE_CONFIG_OPENGL_X11, NULL);
