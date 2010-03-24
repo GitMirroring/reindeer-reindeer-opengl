@@ -26,7 +26,8 @@ REN_IMPL_PRIV_MANGLE(color_bd_size) = sizeof (RenColorBackData);
 
 #if 0
 void
-REN_IMPL_PRIV_MANGLE(color_bd_init) (RenColor *color, RenColorBackData *back_data)
+REN_IMPL_PRIV_MANGLE(color_bd_init) (RenColor *color,
+    RenColorBackData *back_data, void *user_data)
 {
 
 }
@@ -34,7 +35,8 @@ REN_IMPL_PRIV_MANGLE(color_bd_init) (RenColor *color, RenColorBackData *back_dat
 
 #if 0
 void
-REN_IMPL_PRIV_MANGLE(color_bd_fini) (RenColor *color, RenColorBackData *back_data)
+REN_IMPL_PRIV_MANGLE(color_bd_fini) (RenColor *color,
+    RenColorBackData *back_data, void *user_data)
 {
     if (back_data->converted != NULL)
     {
@@ -45,7 +47,8 @@ REN_IMPL_PRIV_MANGLE(color_bd_fini) (RenColor *color, RenColorBackData *back_dat
 #endif
 
 void
-REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color, RenColorBackData *back_data)
+REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color,
+    RenColorBackData *back_data, void *user_data)
 {
     const void *data;
     RenColorFormat format;

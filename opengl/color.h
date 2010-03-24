@@ -34,7 +34,8 @@ extern RenColorBackDataKey *color_bd_key;
 extern ren_size REN_IMPL_PRIV_MANGLE(color_bd_size);
 
 extern void
-REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color, RenColorBackData *back_data);
+REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color,
+    RenColorBackData *back_data, void *user_data);
 
 static inline const GLfloat*
 get_color (RenColor *color, RenReindeer *r)

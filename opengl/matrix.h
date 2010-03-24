@@ -51,6 +51,6 @@ extern ren_size REN_IMPL_PRIV_MANGLE(matrix_bd_size);
 
 extern void
 REN_IMPL_PRIV_MANGLE(matrix_bd_init) (RenMatrix *matrix,
-    RenMatrixBackData *back_data);
+    RenMatrixBackData *back_data, void *user_data);
 
 #endif /* _REN__OPENGL__MATRIX_H */
