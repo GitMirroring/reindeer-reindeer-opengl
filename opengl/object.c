@@ -23,10 +23,10 @@
 
 static void
 object_coord_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenCoordArray *coord_array);
+    RenReindeerBackData *back_data, RenVectorArray *coord_array);
 static void
 object_normal_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenNormalArray *normal_array);
+    RenReindeerBackData *back_data, RenVectorArray *normal_array);
 
 #define BIND_ARRAY(ARRAY,GL_ARRAY)\
     G_STMT_START {\
@@ -57,9 +57,9 @@ object_normal_array_bind (RenReindeer *r,
 REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
 {
     RenTemplate *template;
-    RenCoordArray *coord_array;
+    RenVectorArray *coord_array;
     RenColorArray *color_array;
-    RenNormalArray *normal_array;
+    RenVectorArray *normal_array;
     ren_object_data (object, &template,
         &coord_array, &color_array, &normal_array);
 
@@ -126,11 +126,11 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
 
 static void
 object_coord_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenCoordArray *coord_array)
+    RenReindeerBackData *back_data, RenVectorArray *coord_array)
 {
     RenType type;
     ren_uint08 num;
-    ren_coord_array_type (coord_array, &type, &num);
+    ren_vector_array_type (coord_array, &type, &num);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
         return;
@@ -139,7 +139,7 @@ object_coord_array_bind (RenReindeer *r,
     ren_size start;
     ren_size count;
     ren_size stride;
-    ren_coord_array_data (coord_array, &datablock, &start, &count, &stride);
+    ren_vector_array_data (coord_array, &datablock, &start, &count, &stride);
 
     const void *data;
     ren_size size;
@@ -155,11 +155,11 @@ object_coord_array_bind (RenReindeer *r,
 
 static void
 object_normal_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenNormalArray *normal_array)
+    RenReindeerBackData *back_data, RenVectorArray *normal_array)
 {
     RenType type;
     ren_uint08 num;
-    ren_normal_array_type (normal_array, &type, &num);
+    ren_vector_array_type (normal_array, &type, &num);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
         return;
@@ -168,7 +168,7 @@ object_normal_array_bind (RenReindeer *r,
     ren_size start;
     ren_size count;
     ren_size stride;
-    ren_normal_array_data (normal_array, &datablock, &start, &count, &stride);
+    ren_vector_array_data (normal_array, &datablock, &start, &count, &stride);
 
     const void *data;
     ren_size size;

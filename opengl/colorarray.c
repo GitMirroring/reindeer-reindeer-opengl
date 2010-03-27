@@ -21,12 +21,12 @@
 #include "conversion.h"
 
 static ren_bool
-color_array_unbind (RenReindeer *r, RenColorArray *vxarray);
+color_array_unbind (RenReindeer *r, RenColorArray *array);
 
 ren_bool
-REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
+REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *array)
 {
-    if (vxarray == NULL)
+    if (array == NULL)
     {
         RenReindeerBackData *back_data = ren_reindeer_back_data (r);
         ren_color_array_disable (r);
@@ -35,7 +35,7 @@ REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
 
     RenType type;
     RenColorFormat format;
-    ren_color_array_type (vxarray, &type, &format);
+    ren_color_array_type (array, &type, &format);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
         return FALSE;
@@ -44,7 +44,7 @@ REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *vxarray)
     ren_size start;
     ren_size count;
     ren_size stride;
-    ren_color_array_data (vxarray, &datablock, &start, &count, &stride);
+    ren_color_array_data (array, &datablock, &start, &count, &stride);
 
     const void *data;
     ren_size size;
@@ -71,7 +71,7 @@ REN_IMPL_MANGLE(color_array_disable) (RenReindeer *r)
 }
 
 static ren_bool
-color_array_unbind (RenReindeer *r, RenColorArray *vxarray)
+color_array_unbind (RenReindeer *r, RenColorArray *array)
 {
 
 }

@@ -34,12 +34,12 @@ struct _RenReindeerBackData
     RenObject *prev_object;
     RenTemplate *prev_template;
     ren_uint32 prev_mode;
-    RenCoordArray* curr_coord_array;
-    RenCoordArray* prev_coord_array;
+    RenVectorArray* curr_coord_array;
+    RenVectorArray* prev_coord_array;
     RenColorArray* curr_color_array;
     RenColorArray* prev_color_array;
-    RenNormalArray* curr_normal_array;
-    RenNormalArray* prev_normal_array;
+    RenVectorArray* curr_normal_array;
+    RenVectorArray* prev_normal_array;
 
     const GLvoid *ixarrayp; /* NULL if server element array is bound. */
     GLenum ixarray_type;
