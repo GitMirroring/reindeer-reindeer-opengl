@@ -33,9 +33,9 @@ gen-ChangeLog:
 # libreindeer-opengl
 #
 
-renlib_LTLIBRARIES += opengl/libreindeer-opengl.la
+renlib_LTLIBRARIES += opengl/libreindeer-opengl.0.0.2.la
 
-opengl_libreindeer_opengl_la_SOURCES = \
+opengl_libreindeer_opengl_0_0_2_la_SOURCES = \
     opengl/opengl.c opengl/opengl.h opengl/conversion.h \
     opengl/color.c opengl/color.h \
     opengl/matrix.c opengl/matrix.h \
@@ -45,28 +45,28 @@ opengl_libreindeer_opengl_la_SOURCES = \
     opengl/object.c \
     opengl/light.c
 
-opengl_libreindeer_opengl_la_LIBADD = \
+opengl_libreindeer_opengl_0_0_2_la_LIBADD = \
     $(LTLIBOBJS) $(REN_LIBS)
 
-opengl_libreindeer_opengl_la_LDFLAGS = \
-    -module -version-info 0:0:0
+opengl_libreindeer_opengl_0_0_2_la_LDFLAGS = \
+    -module -avoid-version
 
 #
 # libgdkreindeer-x11-opengl
 #
 
 if BUILD_GDKREN_X11_OPENGL
-gdkrenlib_LTLIBRARIES += gdk/libgdkreindeer-x11-opengl.la
+gdkrenlib_LTLIBRARIES += gdk/libgdkreindeer-x11-opengl.0.0.2.la
 endif
 
-gdk_libgdkreindeer_x11_opengl_la_SOURCES = \
+gdk_libgdkreindeer_x11_opengl_0_0_2_la_SOURCES = \
     gdk/x11/gdkren-opengl-x11.c gdk/x11/gdkren-opengl-x11.h \
     gdk/x11/gdkrenconfig-opengl-x11.c gdk/x11/gdkrenconfig-opengl-x11.h \
     gdk/x11/gdkrencontext-opengl-x11.c gdk/x11/gdkrencontext-opengl-x11.h \
     gdk/x11/gdkrenwindow-opengl-x11.c gdk/x11/gdkrenwindow-opengl-x11.h
 
-gdk_libgdkreindeer_x11_opengl_la_LIBADD = \
+gdk_libgdkreindeer_x11_opengl_0_0_2_la_LIBADD = \
     $(LTLIBOBJS) $(GDKRENX_LIBS)
 
-gdk_libgdkreindeer_x11_opengl_la_LDFLAGS = \
-    -module -version-info 0:0:0
+gdk_libgdkreindeer_x11_opengl_0_0_2_la_LDFLAGS = \
+    -module -avoid-version

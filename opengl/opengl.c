@@ -21,6 +21,8 @@
 #include "color.h"
 #include "matrix.h"
 
+const char* REN_IMPL_MANGLE(compat_version) = "0.0";
+
 ren_bool
 REN_IMPL_MANGLE(backend_init) (RenBackend *backend)
 {
