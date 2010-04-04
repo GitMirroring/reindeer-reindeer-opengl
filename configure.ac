@@ -1,10 +1,13 @@
-AC_PREREQ(2.61)
-AC_INIT([Reindeer OpenGL], [0.0.2], , [reindeer-opengl])
+AC_PREREQ([2.64])
+LT_PREREQ([2.2.6])
+
+AC_INIT([Reindeer OpenGL], [0.0.2], [http://savannah.nongnu.org/bugs/?group=reindeer], [reindeer-opengl], [http://savannah.nongnu.org/projects/reindeer/])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_SRCDIR([config.h.in])
 AC_CONFIG_HEADER([config.h])
-AM_INIT_AUTOMAKE([subdir-objects])
+AM_INIT_AUTOMAKE([1.11.1 subdir-objects])
+AM_SILENT_RULES([yes])
 LT_INIT
 
 # Checks for programs.
