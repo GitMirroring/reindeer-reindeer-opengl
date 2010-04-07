@@ -3,7 +3,7 @@ ACLOCAL_AMFLAGS = -I m4
 
 AM_CPPFLAGS = \
     -I$(top_builddir) -I$(top_srcdir) \
-    $(REN_CFLAGS) $(GDKRENX_CFLAGS)
+    $(REN_CFLAGS) $(GDKRENX_CFLAGS) $(GL_CFLAGS)
 AM_LDFLAGS =
 
 include_HEADERS =
@@ -46,7 +46,7 @@ opengl_libreindeer_opengl_0_0_2_la_SOURCES = \
     opengl/light.c
 
 opengl_libreindeer_opengl_0_0_2_la_LIBADD = \
-    $(LTLIBOBJS) $(REN_LIBS)
+    $(LTLIBOBJS) $(REN_LIBS) $(GL_LIBS)
 
 opengl_libreindeer_opengl_0_0_2_la_LDFLAGS = \
     -module -avoid-version
@@ -66,7 +66,7 @@ gdk_libgdkreindeer_x11_opengl_0_0_2_la_SOURCES = \
     gdk/x11/gdkrenwindow-opengl-x11.c gdk/x11/gdkrenwindow-opengl-x11.h
 
 gdk_libgdkreindeer_x11_opengl_0_0_2_la_LIBADD = \
-    $(LTLIBOBJS) $(GDKRENX_LIBS)
+    $(LTLIBOBJS) $(GDKRENX_LIBS) $(GL_LIBS)
 
 gdk_libgdkreindeer_x11_opengl_0_0_2_la_LDFLAGS = \
     -module -avoid-version

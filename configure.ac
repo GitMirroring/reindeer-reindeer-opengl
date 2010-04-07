@@ -15,6 +15,7 @@ AC_PROG_CC
 GNULIB_EARLY
 
 # Checks for libraries.
+PKG_CHECK_MODULES([GL], [gl])
 PKG_CHECK_MODULES([REN], [reindeer-0.0])
 AC_ARG_ENABLE([gdkren_x11_module],
     [AS_HELP_STRING([--enable-gdkren-x11-module], [build GDK-Reindeer X11 module @<:@default=auto@:>@])],
