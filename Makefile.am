@@ -43,7 +43,7 @@ opengl_libreindeer_opengl_0_0_2_la_SOURCES = \
     opengl/coordarray.c opengl/colorarray.c opengl/normalarray.c \
     opengl/indexarray.c opengl/primitive.c \
     opengl/object.c \
-    opengl/light.c
+    opengl/material.c opengl/light.c
 
 opengl_libreindeer_opengl_0_0_2_la_LIBADD = \
     $(LTLIBOBJS) $(REN_LIBS) $(GL_LIBS)

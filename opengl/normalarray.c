@@ -20,19 +20,43 @@
 #include "opengl.h"
 #include "conversion.h"
 
-static ren_bool
-normal_array_unbind (RenReindeer *r, RenVectorArray *array);
+static inline ren_bool
+normal_array_bind (RenReindeer *r, RenVectorArray *array);
 
 ren_bool
 REN_IMPL_MANGLE(normal_array_bind) (RenReindeer *r, RenVectorArray *array)
 {
-    if (array == NULL)
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+    if (r_bd->curr_normal_array != array)
     {
-        RenReindeerBackData *back_data = ren_reindeer_back_data (r);
-        ren_normal_array_disable (r);
-        return normal_array_unbind (r, back_data->curr_normal_array);
+        if (array == NULL)
+        {
+            r_bd->prev_normal_array = r_bd->curr_normal_array;
+            glDisableClientState (GL_NORMAL_ARRAY);
+        }
+        else
+        {
+            if (r_bd->curr_normal_array != NULL ||
+                array != r_bd->prev_normal_array)
+            {
+                if (!normal_array_bind (r, array))
+                    return FALSE;
+                if (r_bd->curr_normal_array == NULL)
+                    glEnableClientState (GL_NORMAL_ARRAY);
+            }
+            else
+            {
+                glEnableClientState (GL_NORMAL_ARRAY);
+            }
+        }
+        r_bd->curr_normal_array = array;
     }
+    return TRUE;
+}
 
+static inline ren_bool
+normal_array_bind (RenReindeer *r, RenVectorArray *array)
+{
     RenType type;
     ren_uint08 num;
     ren_vector_array_type (array, &type, &num);
@@ -55,22 +79,4 @@ REN_IMPL_MANGLE(normal_array_bind) (RenReindeer *r, RenVectorArray *array)
         num = 4;
     glNormalPointer (gl_type, stride, data + start);
     return TRUE;
-}
-
-void
-REN_IMPL_MANGLE(normal_array_enable) (RenReindeer *r)
-{
-    glEnableClientState (GL_NORMAL_ARRAY);
-}
-
-void
-REN_IMPL_MANGLE(normal_array_disable) (RenReindeer *r)
-{
-    glDisableClientState (GL_NORMAL_ARRAY);
-}
-
-static ren_bool
-normal_array_unbind (RenReindeer *r, RenVectorArray *array)
-{
-
 }

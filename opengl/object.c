@@ -21,39 +21,7 @@
 #include "conversion.h"
 #include "color.h"
 
-static void
-object_coord_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenVectorArray *coord_array);
-static void
-object_normal_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenVectorArray *normal_array);
-
-#define BIND_ARRAY(ARRAY,GL_ARRAY)\
-    G_STMT_START {\
-    if (back_data->curr_##ARRAY != ARRAY)\
-    {\
-        if (ARRAY == NULL)\
-        {\
-            back_data->prev_##ARRAY = back_data->curr_##ARRAY;\
-            glDisableClientState (GL_ARRAY);\
-        }\
-        else\
-        {\
-            if (back_data->curr_##ARRAY != NULL ||\
-                ARRAY != back_data->prev_##ARRAY)\
-            {\
-                object_##ARRAY##_bind (r, back_data, ARRAY);\
-                if (back_data->curr_##ARRAY == NULL)\
-                    glEnableClientState (GL_ARRAY);\
-            }\
-            else\
-            {\
-                glEnableClientState (GL_ARRAY);\
-            }\
-        }\
-        back_data->curr_##ARRAY = ARRAY;\
-    } } G_STMT_END
-
+void
 REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
 {
     RenTemplate *template;
@@ -77,12 +45,9 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
     {
         back_data->prev_object = object;
 
-        BIND_ARRAY (coord_array, GL_VERTEX_ARRAY);
-        //BIND_ARRAY (color_array, GL_COLOR_ARRAY);
-        BIND_ARRAY (normal_array, GL_NORMAL_ARRAY);
-        /* FIXME:
-            Actually the code for coord_array could be a bit more
-            simple since it can never be set to NULL.  */
+        REN_IMPL_MANGLE(coord_array_bind) (r, coord_array);
+        REN_IMPL_MANGLE(color_array_bind) (r, color_array);
+        REN_IMPL_MANGLE(normal_array_bind) (r, normal_array);
 
         RenTemplate *prev_template = back_data->prev_template;
         if (prev_template != template)
@@ -124,109 +89,8 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
     back_data->prev_mode = mode;
 }
 
-static void
-object_coord_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenVectorArray *coord_array)
-{
-    RenType type;
-    ren_uint08 num;
-    ren_vector_array_type (coord_array, &type, &num);
-    GLenum gl_type = convert_ren_type_to_gl_type (type);
-    if (gl_type == -1)
-        return;
-
-    RenDataBlock *datablock;
-    ren_size start;
-    ren_size count;
-    ren_size stride;
-    ren_vector_array_data (coord_array, &datablock, &start, &count, &stride);
-
-    const void *data;
-    ren_size size;
-    RenUsage usage;
-    ren_data_block_data (datablock, &data, &size, &usage);
-
-    if (num > 4)
-        num = 4;
-    if (type == REN_TYPE_SINT08)
-        return;
-    glVertexPointer (num, gl_type, stride, data + start);
-}
-
-static void
-object_normal_array_bind (RenReindeer *r,
-    RenReindeerBackData *back_data, RenVectorArray *normal_array)
-{
-    RenType type;
-    ren_uint08 num;
-    ren_vector_array_type (normal_array, &type, &num);
-    GLenum gl_type = convert_ren_type_to_gl_type (type);
-    if (gl_type == -1)
-        return;
-
-    RenDataBlock *datablock;
-    ren_size start;
-    ren_size count;
-    ren_size stride;
-    ren_vector_array_data (normal_array, &datablock, &start, &count, &stride);
-
-    const void *data;
-    ren_size size;
-    RenUsage usage;
-    ren_data_block_data (datablock, &data, &size, &usage);
-
-    if (num > 4)
-        num = 4;
-    glNormalPointer (gl_type, stride, data + start);
-}
-
-static inline material_bind (RenReindeer *r,
-    GLenum face, RenMaterial *material)
-{
-    if (material == NULL)
-    {
-        static const GLfloat black[4] = {0.0, 0.0, 0.0, 1.0};
-        static const GLfloat weak[4] = {0.2, 0.2, 0.2, 1.0};
-        static const GLfloat strong[4] = {0.8, 0.8, 0.8, 1.0};
-        glMaterialfv (face, GL_AMBIENT, weak);
-        glMaterialfv (face, GL_DIFFUSE, strong);
-        glMaterialfv (face, GL_SPECULAR, black);
-        glMaterialfv (face, GL_EMISSION, black);
-        glMaterialf (face, GL_SHININESS, 0.0);
-        return;
-    }
-
-    RenColor *ambient;
-    RenColor *diffuse;
-    RenColor *specular;
-    RenColor *emission;
-    ren_dfloat shininess;
-    ren_material_data_light (material,
-        &ambient, &diffuse, &specular, &emission, &shininess);
-    if (ambient == diffuse)
-    {
-        glMaterialfv (face, GL_AMBIENT_AND_DIFFUSE, get_color (ambient, r));
-    }
-    else
-    {
-        glMaterialfv (face, GL_AMBIENT, get_color (ambient, r));
-        glMaterialfv (face, GL_DIFFUSE, get_color (diffuse, r));
-    }
-    glMaterialfv (face, GL_SPECULAR, get_color (specular, r));
-    glMaterialfv (face, GL_EMISSION, get_color (emission, r));
-    glMaterialf (face, GL_SHININESS, (GLfloat) shininess);
-}
-
 REN_IMPL_MANGLE(object_change_material) (RenReindeer *r,
     RenMaterial *front, RenMaterial *back, void *user_data)
 {
-    if (front == back)
-    {
-        material_bind (r, GL_FRONT_AND_BACK, front);
-    }
-    else
-    {
-        material_bind (r, GL_FRONT, front);
-        material_bind (r, GL_BACK, back);
-    }
+    REN_IMPL_MANGLE(material_bind) (r, front, back);
 }

@@ -21,6 +21,8 @@
 #include "color.h"
 #include "matrix.h"
 
+#include <stdlib.h>
+
 const char* REN_IMPL_MANGLE(compat_version) = "0.0";
 
 ren_bool
@@ -52,22 +54,32 @@ REN_IMPL_MANGLE(backend_fini) (void)
 ren_size REN_IMPL_MANGLE(reindeer_back_data_size) = sizeof (RenReindeerBackData);
 
 void
-REN_IMPL_MANGLE(reindeer_init) (RenReindeer *r, RenReindeerBackData *back_data)
+REN_IMPL_MANGLE(reindeer_init) (RenReindeer *r, RenReindeerBackData *r_bd)
 {
 }
 
 void
-REN_IMPL_MANGLE(reindeer_fini) (RenReindeer *r, RenReindeerBackData *back_data)
+REN_IMPL_MANGLE(reindeer_fini) (RenReindeer *r, RenReindeerBackData *r_bd)
 {
+    free (r_bd->light_is_enabled);
+    free (r_bd->lights);
 }
 
 ren_bool
 REN_IMPL_MANGLE(init) (RenReindeer *r)
 {
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+
     glFrontFace (GL_CW);
     glEnable (GL_CULL_FACE);
     glHint (GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
     glLightModeli (GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
+
+    GLint max_lights;
+    glGetIntegerv (GL_MAX_LIGHTS, &max_lights);
+    r_bd->max_lights = max_lights;
+    r_bd->light_is_enabled = calloc (max_lights, sizeof (ren_bool));
+    r_bd->lights = calloc (max_lights, sizeof (RenLight*));
 
     return TRUE;
 }

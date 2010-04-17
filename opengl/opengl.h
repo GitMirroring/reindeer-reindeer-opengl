@@ -31,9 +31,6 @@
 
 struct _RenReindeerBackData
 {
-    RenObject *prev_object;
-    RenTemplate *prev_template;
-    ren_uint32 prev_mode;
     RenVectorArray* curr_coord_array;
     RenVectorArray* prev_coord_array;
     RenColorArray* curr_color_array;
@@ -43,6 +40,19 @@ struct _RenReindeerBackData
 
     const GLvoid *ixarrayp; /* NULL if server element array is bound. */
     GLenum ixarray_type;
+
+    ren_size max_lights;
+    ren_bool *light_is_enabled;
+    RenLight **lights;
+
+    RenObject *prev_object;
+    RenTemplate *prev_template;
+    ren_uint32 prev_mode;
 };
+
+#define _REN_FUNC(F)\
+    _REN_RET(F) REN_IMPL_MANGLE(F) _REN_PRM(F);
+#include <ren/funcs.h>
+#undef _REN_FUNC
 
 #endif /* _REN__OPENGL__OPENGL_H */

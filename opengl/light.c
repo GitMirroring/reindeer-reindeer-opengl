@@ -20,6 +20,9 @@
 #include "opengl.h"
 #include "color.h"
 
+static inline void
+light_bind (RenReindeer *r, RenLight *light, ren_size index);
+
 void
 REN_IMPL_MANGLE(lighting_enable) (RenReindeer *r)
 {
@@ -38,6 +41,135 @@ REN_IMPL_MANGLE(lighting_ambient) (RenReindeer *r, RenColor *color)
     glLightModelfv (GL_LIGHT_MODEL_AMBIENT, get_color (color, r));
 }
 
+/* TODO: We could probably make much faster implementations of the functions
+below if we had back data for lights. Also, perhaps use a different data
+structure to keep track of enabled lights.  */
+
+ren_size
+REN_IMPL_MANGLE(light_bind) (RenReindeer *r, ren_size n, RenLight **lights)
+{
+    if (n == 0 || lights == NULL)
+        return 0;
+
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+    ren_size max_lights = r_bd->max_lights;
+    ren_size i, j;
+
+    n = MIN (n, max_lights);
+    ren_size is_here[n];
+    for (j = 0; j < n; ++j)
+        is_here[j] = max_lights;
+    ren_size here_is[max_lights];
+    for (i = 0; i < max_lights; ++i)
+        here_is[i] = n;
+
+    for (i = 0; i < max_lights; ++i)
+    {
+        for (j = 0; j < n; ++j)
+        {
+            if (r_bd->lights[i] == lights[j])
+            {
+                is_here[j] = i;
+                here_is[i] = j;
+                goto NEXT_I;
+            }
+        }
+        if (r_bd->light_is_enabled[i])
+        {
+            glDisable (GL_LIGHT0 + i);
+            r_bd->light_is_enabled[i] = FALSE;
+        }
+        NEXT_I: ;
+    }
+
+    for (j = 0; j < n; ++j)
+    {
+        i = is_here[j];
+        if (i == max_lights)
+        {
+            for (i = 0; i < max_lights; ++i)
+            {
+                if (here_is[i] == n && !r_bd->light_is_enabled[i])
+                {
+                    light_bind (r, lights[j], i);
+                    glEnable (GL_LIGHT0 + i);
+                    r_bd->light_is_enabled[i] = TRUE;
+                    goto NEXT_J;
+                }
+            }
+        }
+        else
+        {
+            if (!r_bd->light_is_enabled[i])
+            {
+                glEnable (GL_LIGHT0 + i);
+                r_bd->light_is_enabled[i] = TRUE;
+            }
+        }
+        NEXT_J: ;
+    }
+
+    return n;
+}
+
+ren_bool
+REN_IMPL_MANGLE(light_enable) (RenReindeer *r, RenLight *light)
+{
+    if (light == NULL)
+        return TRUE;
+
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+    ren_size i;
+    ren_size first_free = r_bd->max_lights;
+
+    for (i = 0; i < r_bd->max_lights; ++i)
+    {
+        if (r_bd->lights[i] == light)
+        {
+            if (!r_bd->light_is_enabled[i])
+            {
+                glEnable (GL_LIGHT0 + i);
+                r_bd->light_is_enabled[i] = TRUE;
+            }
+            return TRUE;
+        }
+        else if (first_free == r_bd->max_lights && !r_bd->light_is_enabled[i])
+        {
+            first_free = i;
+        }
+    }
+    if (first_free != r_bd->max_lights)
+    {
+        light_bind (r, light, first_free);
+        glEnable (GL_LIGHT0 + i);
+        r_bd->light_is_enabled[i] = TRUE;
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+}
+
+void
+REN_IMPL_MANGLE(light_disable) (RenReindeer *r, RenLight *light)
+{
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+    ren_size i;
+    for (i = 0; i < r_bd->max_lights; ++i)
+    {
+        if (r_bd->lights[i] == light)
+        {
+            if (r_bd->light_is_enabled[i])
+            {
+                glDisable (GL_LIGHT0 + i);
+                r_bd->light_is_enabled[i] = FALSE;
+            }
+            return;
+        }
+    }
+}
+
 #if 0
 static inline const GLfloat *
 apply_attenuation (GLenum light_id, const RenVector *attenuation)
@@ -49,8 +181,8 @@ apply_attenuation (GLenum light_id, const RenVector *attenuation)
 }
 #endif
 
-void
-REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
+static inline void
+light_bind (RenReindeer *r, RenLight *light, ren_size index)
 {
     GLenum light_id = GL_LIGHT0 + index;
     GLfloat gl_vector[4];
@@ -87,16 +219,4 @@ REN_IMPL_MANGLE(light_bind) (RenReindeer *r, RenLight *light, ren_uint32 index)
         }
         break;
     }
-}
-
-void
-REN_IMPL_MANGLE(light_enable) (RenReindeer *r, ren_uint32 index)
-{
-    glEnable (GL_LIGHT0 + index);
-}
-
-void
-REN_IMPL_MANGLE(light_disable) (RenReindeer *r, ren_uint32 index)
-{
-    glDisable (GL_LIGHT0 + index);
 }

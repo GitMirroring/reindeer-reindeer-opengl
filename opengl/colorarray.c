@@ -20,11 +20,42 @@
 #include "opengl.h"
 #include "conversion.h"
 
-static ren_bool
-color_array_unbind (RenReindeer *r, RenColorArray *array);
+static inline ren_bool
+color_array_bind (RenReindeer *r, RenColorArray *array);
 
 ren_bool
 REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *array)
+{
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+    if (r_bd->curr_color_array != array)
+    {
+        if (array == NULL)
+        {
+            r_bd->prev_color_array = r_bd->curr_color_array;
+            glDisableClientState (GL_COLOR_ARRAY);
+        }
+        else
+        {
+            if (r_bd->curr_color_array != NULL ||
+                array != r_bd->prev_color_array)
+            {
+                if (!color_array_bind (r, array))
+                    return FALSE;
+                if (r_bd->curr_color_array == NULL)
+                    glEnableClientState (GL_COLOR_ARRAY);
+            }
+            else
+            {
+                glEnableClientState (GL_COLOR_ARRAY);
+            }
+        }
+        r_bd->curr_color_array = array;
+    }
+    return TRUE;
+}
+
+static inline ren_bool
+color_array_bind (RenReindeer *r, RenColorArray *array)
 {
     if (array == NULL)
     {
@@ -56,22 +87,4 @@ REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *array)
         num = 4;
     glColorPointer (num, gl_type, stride, data + start);
     return TRUE;
-}
-
-void
-REN_IMPL_MANGLE(color_array_enable) (RenReindeer *r)
-{
-    glEnableClientState (GL_COLOR_ARRAY);
-}
-
-void
-REN_IMPL_MANGLE(color_array_disable) (RenReindeer *r)
-{
-    glDisableClientState (GL_COLOR_ARRAY);
-}
-
-static ren_bool
-color_array_unbind (RenReindeer *r, RenColorArray *array)
-{
-
 }

@@ -20,19 +20,43 @@
 #include "opengl.h"
 #include "conversion.h"
 
-static ren_bool
-coord_array_unbind (RenReindeer *r, RenVectorArray *array);
+static inline ren_bool
+coord_array_bind (RenReindeer *r, RenVectorArray *array);
 
 ren_bool
 REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenVectorArray *array)
 {
-    if (array == NULL)
+    RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+    if (r_bd->curr_coord_array != array)
     {
-        RenReindeerBackData *back_data = ren_reindeer_back_data (r);
-        ren_coord_array_disable (r);
-        return coord_array_unbind (r, back_data->curr_coord_array);
+        if (array == NULL)
+        {
+            r_bd->prev_coord_array = r_bd->curr_coord_array;
+            glDisableClientState (GL_VERTEX_ARRAY);
+        }
+        else
+        {
+            if (r_bd->curr_coord_array != NULL ||
+                array != r_bd->prev_coord_array)
+            {
+                if (!coord_array_bind (r, array))
+                    return FALSE;
+                if (r_bd->curr_coord_array == NULL)
+                    glEnableClientState (GL_VERTEX_ARRAY);
+            }
+            else
+            {
+                glEnableClientState (GL_VERTEX_ARRAY);
+            }
+        }
+        r_bd->curr_coord_array = array;
     }
+    return TRUE;
+}
 
+static inline ren_bool
+coord_array_bind (RenReindeer *r, RenVectorArray *array)
+{
     RenType type;
     ren_uint08 num;
     ren_vector_array_type (array, &type, &num);
@@ -63,22 +87,4 @@ REN_IMPL_MANGLE(coord_array_bind) (RenReindeer *r, RenVectorArray *array)
     as well. */
     glVertexPointer (num, gl_type, stride, data + start);
     return TRUE;
-}
-
-void
-REN_IMPL_MANGLE(coord_array_enable) (RenReindeer *r)
-{
-    glEnableClientState (GL_VERTEX_ARRAY);
-}
-
-void
-REN_IMPL_MANGLE(coord_array_disable) (RenReindeer *r)
-{
-    glDisableClientState (GL_VERTEX_ARRAY);
-}
-
-static ren_bool
-coord_array_unbind (RenReindeer *r, RenVectorArray *array)
-{
-
 }
