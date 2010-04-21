@@ -25,6 +25,8 @@ REN_IMPL_MANGLE(state_keep) (RenReindeer *r, RenState state)
 {
     RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
     RenState disable = ~state;
+    if (disable & REN_STATE_INDEX_ARRAY && r_bd->ixarrayp != NULL)
+        REN_IMPL_MANGLE(index_array_bind) (r, NULL);
     if (disable & REN_STATE_COORD_ARRAY && r_bd->curr_coord_array != NULL)
         REN_IMPL_MANGLE(coord_array_bind) (r, NULL);
     if (disable & REN_STATE_COLOR_ARRAY && r_bd->curr_color_array != NULL)
@@ -35,8 +37,9 @@ REN_IMPL_MANGLE(state_keep) (RenReindeer *r, RenState state)
         REN_IMPL_MANGLE(lighting_disable) (r);
     else
         REN_IMPL_MANGLE(lighting_enable) (r);
-    if (disable & REN_STATE_MATERIAL)
+    if (disable & REN_STATE_MATERIALS)
         REN_IMPL_MANGLE(material_bind) (r, NULL, NULL);
+    r_bd->prev_object = NULL;
 }
 
 void
@@ -45,12 +48,17 @@ REN_IMPL_MANGLE(primitive) (RenReindeer *r,
 {
     RenReindeerBackData *back_data = ren_reindeer_back_data (r);
     const GLvoid *start = back_data->ixarrayp;
-    GLenum type = back_data->ixarray_type;
-    ren_size elemsize = opengl_type_sizeof (type);
+    ren_size vxcount = ren_primitive_vertex_count (prim, count);
     GLenum glprim = convert_ren_prim_to_gl_prim (prim);
     if (glprim == -1)
         return;
+    if (start != NULL)
+    {
+        GLenum type = back_data->ixarray_type;
+        ren_size elemsize = opengl_type_sizeof (type);
+        glDrawElements (glprim, vxcount, type, start + (offset * elemsize));
+    }
     else
-        glDrawElements (glprim, count, type, start + (offset * elemsize));
+        glDrawArrays (glprim, offset, vxcount);
 }
 

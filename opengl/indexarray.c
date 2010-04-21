@@ -24,19 +24,27 @@ ren_bool
 REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
 {
     RenReindeerBackData *back_data = ren_reindeer_back_data (r);
-    RenType type;
-    RenDataBlock *datablock;
-    ren_size start;
-    ren_size count;
-    ren_index_array_data (ixarray, &type, &datablock, &start, &count);
 
-    const void *data;
-    ren_size size;
-    RenUsage usage;
-    ren_data_block_data (datablock, &data, &size, &usage);
+    if (ixarray != NULL)
+    {
+        RenType type;
+        RenDataBlock *datablock;
+        ren_size start;
+        ren_size count;
+        ren_index_array_data (ixarray, &type, &datablock, &start, &count);
 
-    back_data->ixarrayp = data;
-    back_data->ixarray_type = convert_ren_type_to_gl_type (type);
+        const void *data;
+        ren_size size;
+        RenUsage usage;
+        ren_data_block_data (datablock, &data, &size, &usage);
+
+        back_data->ixarrayp = data;
+        back_data->ixarray_type = convert_ren_type_to_gl_type (type);
+    }
+    else
+    {
+        back_data->ixarrayp = NULL;
+    }
 
     return TRUE;
 }
