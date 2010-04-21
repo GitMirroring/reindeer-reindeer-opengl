@@ -93,6 +93,7 @@ REN_IMPL_MANGLE(light_bind) (RenReindeer *r, ren_size n, RenLight **lights)
                 {
                     light_bind (r, lights[j], i);
                     glEnable (GL_LIGHT0 + i);
+                    r_bd->lights[i] = lights[j];
                     r_bd->light_is_enabled[i] = TRUE;
                     goto NEXT_J;
                 }
@@ -141,8 +142,9 @@ REN_IMPL_MANGLE(light_enable) (RenReindeer *r, RenLight *light)
     if (first_free != r_bd->max_lights)
     {
         light_bind (r, light, first_free);
-        glEnable (GL_LIGHT0 + i);
-        r_bd->light_is_enabled[i] = TRUE;
+        glEnable (GL_LIGHT0 + first_free);
+        r_bd->lights[first_free] = light;
+        r_bd->light_is_enabled[first_free] = TRUE;
         return TRUE;
     }
     else
