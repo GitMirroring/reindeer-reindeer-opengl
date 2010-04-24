@@ -64,9 +64,9 @@ color_array_bind (RenReindeer *r, RenColorArray *array)
         return color_array_unbind (r, back_data->curr_color_array);
     }
 
-    RenType type;
     RenColorFormat format;
-    ren_color_array_type (array, &type, &format);
+    RenType type;
+    ren_color_array_type (array, &format, &type);
     GLenum gl_type = convert_ren_type_to_gl_type (type);
     if (gl_type == -1)
         return FALSE;
