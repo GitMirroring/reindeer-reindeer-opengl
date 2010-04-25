@@ -2,8 +2,8 @@ SUBDIRS = libgnu
 ACLOCAL_AMFLAGS = -I m4
 
 AM_CPPFLAGS = \
-    -I$(top_builddir) -I$(top_srcdir) \
-    $(REN_CFLAGS) $(GDKRENX_CFLAGS) $(GL_CFLAGS)
+	-I$(top_builddir) -I$(top_srcdir) \
+	$(REN_CFLAGS) $(GDKRENX_CFLAGS) $(GL_CFLAGS)
 AM_LDFLAGS =
 
 include_HEADERS =
@@ -36,20 +36,20 @@ gen-ChangeLog:
 renlib_LTLIBRARIES += opengl/libreindeer-opengl.0.0.2.la
 
 opengl_libreindeer_opengl_0_0_2_la_SOURCES = \
-    opengl/opengl.c opengl/opengl.h opengl/conversion.h \
-    opengl/color.c opengl/color.h \
-    opengl/matrix.c opengl/matrix.h \
-    opengl/buffer.c opengl/transform.c \
-    opengl/coordarray.c opengl/colorarray.c opengl/normalarray.c \
-    opengl/indexarray.c opengl/primitive.c \
-    opengl/object.c \
-    opengl/material.c opengl/light.c
+	opengl/opengl.c opengl/opengl.h opengl/conversion.h \
+	opengl/color.c opengl/color.h \
+	opengl/matrix.c opengl/matrix.h \
+	opengl/buffer.c opengl/transform.c \
+	opengl/coordarray.c opengl/colorarray.c opengl/normalarray.c \
+	opengl/indexarray.c opengl/primitive.c \
+	opengl/object.c \
+	opengl/material.c opengl/light.c
 
 opengl_libreindeer_opengl_0_0_2_la_LIBADD = \
-    $(LTLIBOBJS) $(REN_LIBS) $(GL_LIBS)
+	$(LTLIBOBJS) $(REN_LIBS) $(GL_LIBS)
 
 opengl_libreindeer_opengl_0_0_2_la_LDFLAGS = \
-    -module -avoid-version
+	-module -avoid-version
 
 #
 # libgdkreindeer-x11-opengl
@@ -60,13 +60,13 @@ gdkrenlib_LTLIBRARIES += gdk/libgdkreindeer-x11-opengl.0.0.2.la
 endif
 
 gdk_libgdkreindeer_x11_opengl_0_0_2_la_SOURCES = \
-    gdk/x11/gdkren-opengl-x11.c gdk/x11/gdkren-opengl-x11.h \
-    gdk/x11/gdkrenconfig-opengl-x11.c gdk/x11/gdkrenconfig-opengl-x11.h \
-    gdk/x11/gdkrencontext-opengl-x11.c gdk/x11/gdkrencontext-opengl-x11.h \
-    gdk/x11/gdkrenwindow-opengl-x11.c gdk/x11/gdkrenwindow-opengl-x11.h
+	gdk/x11/gdkren-opengl-x11.c gdk/x11/gdkren-opengl-x11.h \
+	gdk/x11/gdkrenconfig-opengl-x11.c gdk/x11/gdkrenconfig-opengl-x11.h \
+	gdk/x11/gdkrencontext-opengl-x11.c gdk/x11/gdkrencontext-opengl-x11.h \
+	gdk/x11/gdkrenwindow-opengl-x11.c gdk/x11/gdkrenwindow-opengl-x11.h
 
 gdk_libgdkreindeer_x11_opengl_0_0_2_la_LIBADD = \
-    $(LTLIBOBJS) $(GDKRENX_LIBS) $(GL_LIBS)
+	$(LTLIBOBJS) $(GDKRENX_LIBS) $(GL_LIBS)
 
 gdk_libgdkreindeer_x11_opengl_0_0_2_la_LDFLAGS = \
-    -module -avoid-version
+	-module -avoid-version

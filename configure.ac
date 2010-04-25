@@ -18,14 +18,14 @@ GNULIB_EARLY
 PKG_CHECK_MODULES([GL], [gl])
 PKG_CHECK_MODULES([REN], [reindeer-0.0])
 AC_ARG_ENABLE([gdkren_x11_module],
-    [AS_HELP_STRING([--enable-gdkren-x11-module], [build GDK-Reindeer X11 module @<:@default=auto@:>@])],
-    [],
-    [enable_gdkren_x11_module=auto])
+	[AS_HELP_STRING([--enable-gdkren-x11-module], [build GDK-Reindeer X11 module @<:@default=auto@:>@])],
+	[],
+	[enable_gdkren_x11_module=auto])
 AS_IF([test "x$enable_gdkren_x11_module" != xno],
-    [PKG_CHECK_MODULES([GDKRENX], [gdkreindeer-x11-0.0],
-        [build_gdkren_x11_opengl="yes"],
-        [AS_IF([test "x$enable_gdkren_x11_module" != xauto],
-            [AC_MSG_FAILURE([$GDKRENX_PKG_ERRORS])])])])
+	[PKG_CHECK_MODULES([GDKRENX], [gdkreindeer-x11-0.0],
+		[build_gdkren_x11_opengl="yes"],
+		[AS_IF([test "x$enable_gdkren_x11_module" != xauto],
+			[AC_MSG_FAILURE([$GDKRENX_PKG_ERRORS])])])])
 AM_CONDITIONAL([BUILD_GDKREN_X11_OPENGL], [test x$build_gdkren_x11_opengl == xyes])
 
 # Checks for header files.
@@ -39,7 +39,7 @@ GNULIB_INIT
 
 # Output
 AC_CONFIG_FILES([
-    Makefile
-    libgnu/Makefile
+	Makefile
+	libgnu/Makefile
 ])
 AC_OUTPUT
