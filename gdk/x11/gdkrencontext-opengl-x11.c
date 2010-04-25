@@ -73,7 +73,7 @@ gdk_ren_context_opengl_x11_finalize (GObject *gobject)
     GdkRenContextOpenglX11 *context = (GdkRenContextOpenglX11 *) gobject;
     Display *xdisplay = GDK_SCREEN_XDISPLAY (rencontext->config->screen);
     glXDestroyContext (xdisplay, context->glxcontext);
-    G_OBJECT_CLASS (gdk_ren_context_opengl_x11_parent_class)->finalize (gobject);    
+    G_OBJECT_CLASS (gdk_ren_context_opengl_x11_parent_class)->finalize (gobject);
 }
 
 static void

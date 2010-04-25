@@ -74,7 +74,7 @@ gdk_ren_window_opengl_x11_make (GdkRenConfig *renconfig, GdkWindow *gdkwindow,
 {
     g_return_val_if_fail (GDK_REN_IS_CONFIG_OPENGL_X11 (renconfig), NULL);
     g_return_val_if_fail (GDK_IS_WINDOW (gdkwindow), NULL);
-    
+
     GdkRenConfigOpenglX11 *config = GDK_REN_CONFIG_OPENGL_X11 (renconfig);
     GdkDisplay *display = gdk_screen_get_display (renconfig->screen);
     Display *xdisplay = GDK_DISPLAY_XDISPLAY(display);
@@ -89,14 +89,14 @@ gdk_ren_window_opengl_x11_make (GdkRenConfig *renconfig, GdkWindow *gdkwindow,
     else
     #endif
         glxwindow = xwindow;
-    
+
     if (glxwindow == None)
     {
         g_set_error_literal (error, GDK_REN_ERROR, GDK_REN_ERROR_FAILED,
             "Failed to create GLXWindow");
         return NULL;
     }
-    
+
     GdkRenWindowOpenglX11 *window =
         g_object_new (GDK_REN_TYPE_WINDOW_OPENGL_X11, NULL);
     window->glxwindow = glxwindow;
@@ -105,7 +105,7 @@ gdk_ren_window_opengl_x11_make (GdkRenConfig *renconfig, GdkWindow *gdkwindow,
     GdkRenWindow *renwindow = GDK_REN_WINDOW (window);
     renwindow->config = g_object_ref (renconfig);
     renwindow->window = g_object_ref (gdkwindow);
-    
+
     return renwindow;
 }
 

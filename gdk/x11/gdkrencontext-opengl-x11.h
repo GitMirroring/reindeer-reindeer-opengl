@@ -64,7 +64,7 @@ struct _GdkRenContextOpenglX11SwapControl
 struct _GdkRenContextOpenglX11
 {
     GdkRenContext parent;
-    
+
     GLXContext glxcontext;
     GdkRenContextOpenglX11SwapControl swap_control;
 };

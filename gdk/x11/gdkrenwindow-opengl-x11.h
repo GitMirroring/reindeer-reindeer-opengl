@@ -46,7 +46,7 @@ typedef struct _GdkRenWindowOpenglX11Class GdkRenWindowOpenglX11Class;
 struct _GdkRenWindowOpenglX11
 {
     GdkRenWindow parent;
-    
+
     GLXWindow glxwindow;
     Window xwindow;
     Display *xdisplay;
