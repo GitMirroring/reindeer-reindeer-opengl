@@ -1,0 +1,7 @@
+Reindeer-OpenGL is a backend module for Reindeer that uses OpenGL to implement
+the Reindeer interface. Included is also a module for GDK-Reindeer, the library
+that connects Reindeer with GTK+/GDK.
+
+More information about the Reindeer project is available at:
+
+	http://savannah.nongnu.org/projects/reindeer
