@@ -11,10 +11,10 @@ noinst_LTLIBRARIES =
 
 EXTRA_LTLIBRARIES =
 
-renlibdir = $(libdir)/reindeer-0.0
+renlibdir = $(libdir)/reindeer-0.1
 renlib_LTLIBRARIES =
 
-gdkrenlibdir = $(libdir)/gdkreindeer-0.0
+gdkrenlibdir = $(libdir)/gdkreindeer-0.1
 gdkrenlib_LTLIBRARIES =
 
 EXTRA_DIST = m4/gnulib-cache.m4
@@ -33,9 +33,9 @@ gen-ChangeLog:
 # libreindeer-opengl
 #
 
-renlib_LTLIBRARIES += opengl/libreindeer-opengl.0.0.2.la
+renlib_LTLIBRARIES += opengl/libreindeer-opengl.0.1.0.la
 
-opengl_libreindeer_opengl_0_0_2_la_SOURCES = \
+opengl_libreindeer_opengl_0_1_0_la_SOURCES = \
 	opengl/opengl.c opengl/opengl.h opengl/conversion.h \
 	opengl/color.c opengl/color.h \
 	opengl/matrix.c opengl/matrix.h \
@@ -45,10 +45,10 @@ opengl_libreindeer_opengl_0_0_2_la_SOURCES = \
 	opengl/object.c \
 	opengl/material.c opengl/light.c
 
-opengl_libreindeer_opengl_0_0_2_la_LIBADD = \
+opengl_libreindeer_opengl_0_1_0_la_LIBADD = \
 	$(LTLIBOBJS) $(REN_LIBS) $(GL_LIBS)
 
-opengl_libreindeer_opengl_0_0_2_la_LDFLAGS = \
+opengl_libreindeer_opengl_0_1_0_la_LDFLAGS = \
 	-module -avoid-version
 
 #
@@ -56,17 +56,17 @@ opengl_libreindeer_opengl_0_0_2_la_LDFLAGS = \
 #
 
 if BUILD_GDKREN_X11_OPENGL
-gdkrenlib_LTLIBRARIES += gdk/libgdkreindeer-x11-opengl.0.0.2.la
+gdkrenlib_LTLIBRARIES += gdk/libgdkreindeer-x11-opengl.0.1.0.la
 endif
 
-gdk_libgdkreindeer_x11_opengl_0_0_2_la_SOURCES = \
+gdk_libgdkreindeer_x11_opengl_0_1_0_la_SOURCES = \
 	gdk/x11/gdkren-opengl-x11.c gdk/x11/gdkren-opengl-x11.h \
 	gdk/x11/gdkrenconfig-opengl-x11.c gdk/x11/gdkrenconfig-opengl-x11.h \
 	gdk/x11/gdkrencontext-opengl-x11.c gdk/x11/gdkrencontext-opengl-x11.h \
 	gdk/x11/gdkrenwindow-opengl-x11.c gdk/x11/gdkrenwindow-opengl-x11.h
 
-gdk_libgdkreindeer_x11_opengl_0_0_2_la_LIBADD = \
+gdk_libgdkreindeer_x11_opengl_0_1_0_la_LIBADD = \
 	$(LTLIBOBJS) $(GDKRENX_LIBS) $(GL_LIBS)
 
-gdk_libgdkreindeer_x11_opengl_0_0_2_la_LDFLAGS = \
+gdk_libgdkreindeer_x11_opengl_0_1_0_la_LDFLAGS = \
 	-module -avoid-version

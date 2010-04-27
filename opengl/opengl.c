@@ -23,7 +23,7 @@
 
 #include <stdlib.h>
 
-const char* REN_IMPL_MANGLE(compat_version) = "0.0";
+const char* REN_IMPL_MANGLE(compat_version) = "0.1";
 
 ren_bool
 REN_IMPL_MANGLE(backend_init) (RenBackend *backend)
