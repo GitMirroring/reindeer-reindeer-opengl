@@ -289,10 +289,10 @@ gdk_ren_context_opengl_x11_get_swap_control (GdkScreen *screen)
 			g_message ("GLX_MESA_swap_control is supported");
 			swap_control->get_swap_interval = gdk_ren_context_opengl_x11_get_swap_interval_mesa;
 			swap_control->set_swap_interval = gdk_ren_context_opengl_x11_set_swap_interval_mesa;
-			swap_control->mesa.glXGetSwapIntervalMESA =
-				(PFNGLXGETSWAPINTERVALMESAPROC) glXGetProcAddress ("glXGetSwapIntervalMESA");
-			swap_control->mesa.glXSwapIntervalMESA =
-				(PFNGLXSWAPINTERVALMESAPROC) glXGetProcAddress ("glXSwapIntervalMESA");
+			swap_control->mesa.glXGetSwapIntervalMESA = (PFNGLXGETSWAPINTERVALMESAPROC)
+				glXGetProcAddress ((const GLubyte *) "glXGetSwapIntervalMESA");
+			swap_control->mesa.glXSwapIntervalMESA = (PFNGLXSWAPINTERVALMESAPROC)
+				glXGetProcAddress ((const GLubyte *) "glXSwapIntervalMESA");
 		}
 		#endif
 		g_hash_table_insert (swap_controls, screen, swap_control);

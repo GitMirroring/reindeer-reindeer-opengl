@@ -18,6 +18,7 @@
 */
 
 #include "gdkrenconfig-opengl-x11.h"
+#include "gdkren-opengl-x11.h"
 
 #include <glib.h>
 #include <gdk/gdk.h>
@@ -29,8 +30,10 @@ fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *att
 #endif
 static gboolean
 visual_to_attr (Display *xdisplay, XVisualInfo *visual, GdkRenConfigAttr *attr);
+#if 0
 static GArray*
 attr_to_glxattr (const GdkRenConfigAttr *attr);
+#endif
 
 G_DEFINE_DYNAMIC_TYPE (GdkRenConfigOpenglX11, gdk_ren_config_opengl_x11, GDK_REN_TYPE_CONFIG)
 
@@ -205,7 +208,6 @@ gdk_ren_config_opengl_x11_find (GdkRenBackend *backend, GdkScreen *screen,
 static gboolean
 fbconfig_to_attr (Display *xdisplay, GLXFBConfig fbconfig, GdkRenConfigAttr *attr)
 {
-	int ret;
 	int value;
 	#define GET_ATTRIB_OR_FAIL(attribute, place)\
 		G_STMT_START {\
@@ -446,6 +448,7 @@ visual_to_attr (Display *xdisplay, XVisualInfo *visual, GdkRenConfigAttr *attr)
 	return TRUE;
 }
 
+#if 0
 static GArray*
 attr_to_glxattr (const GdkRenConfigAttr *attr)
 {
@@ -506,3 +509,4 @@ attr_to_glxattr (const GdkRenConfigAttr *attr)
 	if (attrib_list) g_array_free (attrib_list, TRUE);
 	return NULL;
 }
+#endif

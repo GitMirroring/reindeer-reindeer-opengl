@@ -89,6 +89,7 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
 	back_data->prev_mode = mode;
 }
 
+void
 REN_IMPL_MANGLE(object_change_material) (RenReindeer *r,
 	RenMaterial *front, RenMaterial *back, void *user_data)
 {

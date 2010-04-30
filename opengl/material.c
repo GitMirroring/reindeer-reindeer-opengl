@@ -20,7 +20,7 @@
 #include "opengl.h"
 #include "color.h"
 
-static inline material_bind (RenReindeer *r,
+static inline void material_bind (RenReindeer *r,
 	GLenum face, RenMaterial *material);
 
 void
@@ -50,7 +50,7 @@ REN_IMPL_MANGLE(material_back) (RenReindeer *r, RenMaterial *material)
 	material_bind (r, GL_BACK, material);
 }
 
-static inline material_bind (RenReindeer *r,
+static inline void material_bind (RenReindeer *r,
 	GLenum face, RenMaterial *material)
 {
 	if (material == NULL)

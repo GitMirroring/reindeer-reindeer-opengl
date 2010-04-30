@@ -59,5 +59,7 @@ REN_IMPL_PRIV_MANGLE(matrix_bd_init) (RenMatrix *matrix,
 				back_data->double_mul = glMultMatrixd;
 			}
 		return;
+		default:
+		return;
 	}
 }

@@ -187,8 +187,6 @@ static inline void
 light_bind (RenReindeer *r, RenLight *light, ren_size index)
 {
 	GLenum light_id = GL_LIGHT0 + index;
-	GLfloat gl_vector[4];
-	const GLfloat *pointer;
 
 	RenLightType type;
 	RenColor *ambient;
@@ -219,6 +217,8 @@ light_bind (RenReindeer *r, RenLight *light, ren_size index)
 			glLightfv (light_id, GL_POSITION,
 				(GLfloat[4]) {0.0, 0.0, 1.0, 0.0});
 		}
+		break;
+		default:
 		break;
 	}
 }

@@ -57,13 +57,6 @@ REN_IMPL_MANGLE(color_array_bind) (RenReindeer *r, RenColorArray *array)
 static inline ren_bool
 color_array_bind (RenReindeer *r, RenColorArray *array)
 {
-	if (array == NULL)
-	{
-		RenReindeerBackData *back_data = ren_reindeer_back_data (r);
-		ren_color_array_disable (r);
-		return color_array_unbind (r, back_data->curr_color_array);
-	}
-
 	RenColorFormat format;
 	RenType type;
 	ren_color_array_type (array, &format, &type);
