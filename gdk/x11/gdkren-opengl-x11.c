@@ -23,7 +23,7 @@
 #include <gdk/gdkx.h>
 #include <string.h>
 
-const gchar* gdk_ren__opengl_x11__compat_version = "0.1";
+const gchar* gdk_ren__opengl_x11__compat_version = "0.2";
 
 gboolean
 gdk_ren_opengl_x11_glx_is_supported (GdkDisplay *display)
