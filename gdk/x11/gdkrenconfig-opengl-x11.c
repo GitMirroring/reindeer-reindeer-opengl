@@ -429,6 +429,9 @@ visual_to_attr (Display *xdisplay, XVisualInfo *visual, GdkRenConfigAttr *attr)
 	GET_ATTRIB_INT (GLX_ACCUM_GREEN_SIZE, accum_green_bits);
 	GET_ATTRIB_INT (GLX_ACCUM_BLUE_SIZE, accum_blue_bits);
 	GET_ATTRIB_INT (GLX_ACCUM_ALPHA_SIZE, accum_alpha_bits);
+	attr->accum_alpha_red_bits = 0;
+	attr->accum_alpha_green_bits = 0;
+	attr->accum_alpha_blue_bits = 0;
 	GET_ATTRIB_BOOL (GLX_DOUBLEBUFFER, double_buffer);
 	GET_ATTRIB_BOOL (GLX_STEREO, stereo_buffer);
 	GET_ATTRIB_INT (GLX_AUX_BUFFERS, aux_buffers);
