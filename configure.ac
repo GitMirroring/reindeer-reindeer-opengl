@@ -1,6 +1,7 @@
 AC_PREREQ([2.64])
 LT_PREREQ([2.2.6])
 
+# Initialization.
 AC_INIT([Reindeer OpenGL], [0.2.0], [http://savannah.nongnu.org/bugs/?group=reindeer], [reindeer-opengl], [http://savannah.nongnu.org/projects/reindeer/])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
@@ -8,10 +9,10 @@ AC_CONFIG_SRCDIR([config.h.in])
 AC_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE([1.11.1 subdir-objects])
 AM_SILENT_RULES([yes])
-LT_INIT
 
 # Checks for programs.
 AC_PROG_CC
+AM_PROG_CC_C_O
 GNULIB_EARLY
 
 # Checks for libraries.
@@ -34,7 +35,8 @@ AM_CONDITIONAL([BUILD_GDKREN_X11_OPENGL], [test x$build_gdkren_x11_opengl == xye
 AC_C_CONST
 AC_C_INLINE
 
-# Checks for library functions.
+# Late initializations.
+LT_INIT
 GNULIB_INIT
 
 # Output
