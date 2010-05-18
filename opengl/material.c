@@ -66,23 +66,17 @@ static inline void material_bind (RenReindeer *r,
 		return;
 	}
 
-	RenColor *ambient;
-	RenColor *diffuse;
-	RenColor *specular;
-	RenColor *emission;
-	ren_dfloat shininess;
-	ren_material_data_light (material,
-		&ambient, &diffuse, &specular, &emission, &shininess);
-	if (ambient == diffuse)
+	const RenMaterialInfo *info = ren_material_info (material);
+	if (info->ambient == info->diffuse)
 	{
-		glMaterialfv (face, GL_AMBIENT_AND_DIFFUSE, get_color (ambient, r));
+		glMaterialfv (face, GL_AMBIENT_AND_DIFFUSE, get_color (info->ambient, r));
 	}
 	else
 	{
-		glMaterialfv (face, GL_AMBIENT, get_color (ambient, r));
-		glMaterialfv (face, GL_DIFFUSE, get_color (diffuse, r));
+		glMaterialfv (face, GL_AMBIENT, get_color (info->ambient, r));
+		glMaterialfv (face, GL_DIFFUSE, get_color (info->diffuse, r));
 	}
-	glMaterialfv (face, GL_SPECULAR, get_color (specular, r));
-	glMaterialfv (face, GL_EMISSION, get_color (emission, r));
-	glMaterialf (face, GL_SHININESS, (GLfloat) shininess);
+	glMaterialfv (face, GL_SPECULAR, get_color (info->specular, r));
+	glMaterialfv (face, GL_EMISSION, get_color (info->emission, r));
+	glMaterialf (face, GL_SHININESS, (GLfloat) info->shininess);
 }

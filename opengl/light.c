@@ -188,17 +188,13 @@ light_bind (RenReindeer *r, RenLight *light, ren_size index)
 {
 	GLenum light_id = GL_LIGHT0 + index;
 
-	RenLightType type;
-	RenColor *ambient;
-	RenColor *diffuse;
-	RenColor *specular;
-	ren_light_data (light, &type, &ambient, &diffuse, &specular);
+	const RenLightInfo *info = ren_light_info (light);
 
-	glLightfv (light_id, GL_AMBIENT, get_color (ambient, r));
-	glLightfv (light_id, GL_DIFFUSE, get_color (diffuse, r));
-	glLightfv (light_id, GL_SPECULAR, get_color (specular, r));
+	glLightfv (light_id, GL_AMBIENT, get_color (info->ambient, r));
+	glLightfv (light_id, GL_DIFFUSE, get_color (info->diffuse, r));
+	glLightfv (light_id, GL_SPECULAR, get_color (info->specular, r));
 
-	switch (type)
+	switch (info->light_type)
 	{
 		case REN_LIGHT_TYPE_POINT_LIGHT:
 		{
@@ -216,6 +212,16 @@ light_bind (RenReindeer *r, RenLight *light, ren_size index)
 		{
 			glLightfv (light_id, GL_POSITION,
 				(GLfloat[4]) {0.0, 0.0, 1.0, 0.0});
+		}
+		break;
+		case REN_LIGHT_TYPE_SPOT_LIGHT:
+		{
+			glLightf (light_id, GL_SPOT_EXPONENT, info->exponent);
+			glLightf (light_id, GL_SPOT_CUTOFF, info->cutoff);
+			glLightfv (light_id, GL_POSITION,
+				(GLfloat[4]) {0.0, 0.0, 0.0, 1.0});
+			glLightfv (light_id, GL_SPOT_DIRECTION,
+				(GLfloat[3]) {0.0, 0.0, 1.0});
 		}
 		break;
 		default:
