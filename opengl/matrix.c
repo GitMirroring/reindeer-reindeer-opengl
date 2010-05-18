@@ -26,14 +26,12 @@ REN_IMPL_PRIV_MANGLE(matrix_bd_size) = sizeof (RenMatrixBackData);
 
 void
 REN_IMPL_PRIV_MANGLE(matrix_bd_init) (RenMatrix *matrix,
-	RenMatrixBackData *back_data, void *user_data)
+	RenMatrixBackData *back_data, void *user_data,
+	const RenMatrixInfo *info)
 {
-	const void* data;
-	RenType type;
-	ren_bool transposed;
-	ren_matrix_data (matrix, &data, NULL, NULL, &type, &transposed);
-	back_data->m = data;
-	switch (type)
+	back_data->m = info->data;
+	ren_bool transposed = info->transposed;
+	switch (info->type)
 	{
 		case REN_TYPE_SFLOAT:
 			if (transposed)

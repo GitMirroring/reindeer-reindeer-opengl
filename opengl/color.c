@@ -48,14 +48,11 @@ REN_IMPL_PRIV_MANGLE(color_bd_fini) (RenColor *color,
 
 void
 REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color,
-	RenColorBackData *back_data, void *user_data)
+	RenColorBackData *back_data, void *user_data,
+	const RenColorInfo *info)
 {
-	const void *data;
-	RenColorFormat format;
-	RenType type;
-	ren_color_data (color, &data, &format, &type);
 	#if 0 /* TODO */
-	if (format != REN_COLOR_FORMAT_RGBA || type != REN_TYPE_SFLOAT)
+	if (info->format != REN_COLOR_FORMAT_RGBA || info->type != REN_TYPE_SFLOAT)
 	{
 		back_data->converted = _ren_color_convert_ref (color,
 			REN_COLOR_FORMAT_RGBA, REN_TYPE_SFLOAT);
@@ -65,6 +62,6 @@ REN_IMPL_PRIV_MANGLE(color_bd_update) (RenColor *color,
 	#endif
 	{
 		back_data->converted = NULL;
-		back_data->color_data = data;
+		back_data->color_data = info->data;
 	}
 }

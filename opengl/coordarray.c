@@ -70,10 +70,7 @@ coord_array_bind (RenReindeer *r, RenVectorArray *array)
 	ren_size stride;
 	ren_vector_array_data (array, &datablock, &start, &count, &stride);
 
-	const void *data;
-	ren_size size;
-	RenUsage usage;
-	ren_data_block_data (datablock, &data, &size, &usage);
+	const void *data = ren_data_block_info (datablock)->data;
 
 	if (num > 4)
 		num = 4;

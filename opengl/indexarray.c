@@ -33,10 +33,7 @@ REN_IMPL_MANGLE(index_array_bind) (RenReindeer *r, RenIndexArray *ixarray)
 		ren_size count;
 		ren_index_array_data (ixarray, &type, &datablock, &start, &count);
 
-		const void *data;
-		ren_size size;
-		RenUsage usage;
-		ren_data_block_data (datablock, &data, &size, &usage);
+		const void *data = ren_data_block_info (datablock)->data;
 
 		back_data->ixarrayp = data;
 		back_data->ixarray_type = convert_ren_type_to_gl_type (type);

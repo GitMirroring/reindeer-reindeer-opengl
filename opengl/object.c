@@ -76,9 +76,8 @@ REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
 			RenType type;
 			RenDataBlock* datablock;
 			ren_size start;
-			const void *data;
 			ren_index_array_data (ix_array, &type, &datablock, &start, NULL);
-			ren_data_block_data (datablock, &data, NULL, NULL);
+			const void *data = ren_data_block_info (datablock)->data;
 			GLenum ixtype = convert_ren_type_to_gl_type (type);
 			const void *ixdata = data + (primitive->offset + start) * opengl_type_sizeof (ixtype);
 			glDrawElements (glprim, vxcount, ixtype, ixdata);
