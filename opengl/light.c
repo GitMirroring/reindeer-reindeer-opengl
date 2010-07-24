@@ -26,12 +26,16 @@ light_bind (RenReindeer *r, RenLight *light, ren_size index);
 void
 REN_IMPL_MANGLE(lighting_enable) (RenReindeer *r)
 {
+	RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+	r_bd->lighting_enabled = TRUE;
 	glEnable (GL_LIGHTING);
 }
 
 void
 REN_IMPL_MANGLE(lighting_disable) (RenReindeer *r)
 {
+	RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+	r_bd->lighting_enabled = FALSE;
 	glDisable (GL_LIGHTING);
 }
 

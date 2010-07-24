@@ -41,13 +41,10 @@ struct _RenReindeerBackData
 	const GLvoid *ixarrayp; /* NULL if server element array is bound. */
 	GLenum ixarray_type;
 
+	ren_bool lighting_enabled;
 	ren_size max_lights;
 	ren_bool *light_is_enabled;
 	RenLight **lights;
-
-	RenObject *prev_object;
-	RenTemplate *prev_template;
-	ren_uint32 prev_mode;
 };
 
 #define _REN_FUNC(F)\

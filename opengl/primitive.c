@@ -39,7 +39,6 @@ REN_IMPL_MANGLE(state_keep) (RenReindeer *r, RenState state)
 		REN_IMPL_MANGLE(lighting_enable) (r);
 	if (disable & REN_STATE_MATERIALS)
 		REN_IMPL_MANGLE(material_bind) (r, NULL, NULL);
-	r_bd->prev_object = NULL;
 }
 
 void

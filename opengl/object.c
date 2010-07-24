@@ -24,73 +24,80 @@
 void
 REN_IMPL_MANGLE(object_render) (RenReindeer *r, RenObject *object)
 {
-	RenTemplate *template;
-	RenVectorArray *coord_array;
-	RenColorArray *color_array;
-	RenVectorArray *normal_array;
-	ren_object_data (object, &template,
-		&coord_array, &color_array, &normal_array);
+	RenReindeerBackData *r_bd = ren_reindeer_back_data (r);
+	const RenObjectInfo *object_info = ren_object_info (object);
+	RenTemplate *tmplt = object_info->tmplt;
+	const RenTemplateInfo *tmplt_info = ren_template_info (tmplt);
 
-	RenReindeerBackData *back_data = ren_reindeer_back_data (r);
-	ren_uint32 prev_mode = back_data->prev_mode;
+	if (tmplt_info->index_array != NULL)
+		REN_IMPL_MANGLE(index_array_bind) (r, tmplt_info->index_array);
+	REN_IMPL_MANGLE(coord_array_bind) (r, object_info->coord_array);
+	if (object_info->color_array != NULL)
+		REN_IMPL_MANGLE(color_array_bind) (r, object_info->color_array);
+	if (object_info->normal_array != NULL)
+		REN_IMPL_MANGLE(normal_array_bind) (r, object_info->normal_array);
+
+	ren_size num_primitives = tmplt_info->num_primitives;
+	const RenTemplatePrimitive *primitives = tmplt_info->primitives;
+	const RenTemplateMode *modes = tmplt_info->modes;
+
+	/* Draw all primitives.  */
+	const RenTemplatePrimitive *primitive;
 	ren_uint32 mode;
-
-	RenIndexArray *ix_array;
-	ren_size num_primitives;
-	const RenTemplatePrimitive *primitives;
-	ren_template_data_primitives (template,
-		&ix_array, &num_primitives, &primitives);
-
-	if (back_data->prev_object != object)
-	{
-		back_data->prev_object = object;
-
-		REN_IMPL_MANGLE(coord_array_bind) (r, coord_array);
-		REN_IMPL_MANGLE(color_array_bind) (r, color_array);
-		REN_IMPL_MANGLE(normal_array_bind) (r, normal_array);
-
-		RenTemplate *prev_template = back_data->prev_template;
-		if (prev_template != template)
-		{
-			mode = primitives[0].mode;
-			ren_object_begin_mode (r, prev_template, prev_mode, object, mode, NULL/*TODO: user_data*/);
-			prev_mode = mode;
-			back_data->prev_template = template;
-		}
-	}
-
-	gint i;
+	ren_uint32 prev_mode;
+	ren_size i;
 	for (i = 0; i < num_primitives; ++i)
 	{
-		const RenTemplatePrimitive *primitive = &primitives[i];
+		primitive = &primitives[i];
 		mode = primitive->mode;
-		if (mode != prev_mode)
+		if (i == 0 || prev_mode != mode)
 		{
-			ren_object_change_mode (r, object, prev_mode, mode, NULL/*TODO: user_data*/);
+			if (i == 0)
+			{
+				RenState state =
+					object_info->state |
+					modes[mode].state;
+				if (r_bd->lighting_enabled)
+					state |= REN_STATE_LIGHTS;
+				REN_IMPL_MANGLE(state_keep) (r, state);
+			}
+
+			ren_bool done = FALSE;
+			const void *next = modes[mode].data;
+			const void *prev = (i > 0) ? modes[prev_mode].data : NULL;
+			RenTemplateModeCmd mc;
+			const RenTemplateModeData *md;
+			do
+			{
+				ren_template_mode_switch (&next, &prev,
+					&mc, &md);
+				switch (mc)
+				{
+					case REN_TEMPLATE_MODE_CMD_END:
+						done = TRUE;
+						break;
+					case REN_TEMPLATE_MODE_CMD_MATERIAL:
+					{
+	if (md == NULL)
+	{
+		REN_IMPL_MANGLE(material_bind) (r, NULL, NULL);
+	}
+	else
+	{
+		RenMaterial *front = (md->material.front >= 0) ?
+			object_info->materials[md->material.front] : NULL;
+		RenMaterial *back = (md->material.back >= 0) ?
+			object_info->materials[md->material.back] : NULL;
+		REN_IMPL_MANGLE(material_bind) (r, front, back);
+	}
+					}	break;
+					default:
+						break;
+				}
+			} while (!done);
 			prev_mode = mode;
 		}
-		ren_size vxcount = ren_primitive_vertex_count (primitive->prim, primitive->count);
-		GLenum glprim = convert_ren_prim_to_gl_prim (primitive->prim);
-		if (ix_array != NULL)
-		{
-			RenType type;
-			RenDataBlock* datablock;
-			ren_size start;
-			ren_index_array_data (ix_array, &type, &datablock, &start, NULL);
-			const void *data = ren_data_block_info (datablock)->data;
-			GLenum ixtype = convert_ren_type_to_gl_type (type);
-			const void *ixdata = data + (primitive->offset + start) * opengl_type_sizeof (ixtype);
-			glDrawElements (glprim, vxcount, ixtype, ixdata);
-		}
-		else
-			glDrawArrays (glprim, primitive->offset, vxcount);
+		REN_IMPL_MANGLE(primitive) (r, primitive->prim,
+			primitive->offset, primitive->count);
 	}
-	back_data->prev_mode = mode;
-}
-
-void
-REN_IMPL_MANGLE(object_change_material) (RenReindeer *r,
-	RenMaterial *front, RenMaterial *back, void *user_data)
-{
-	REN_IMPL_MANGLE(material_bind) (r, front, back);
 }
